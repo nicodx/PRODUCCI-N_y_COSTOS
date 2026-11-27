@@ -44,6 +44,7 @@ html {
   scroll-padding-top: 72px;
   background: var(--bg);
   color: var(--ink);
+  overflow-x: clip;
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -57,7 +58,7 @@ body {
   font-size: 16px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 a { color: inherit; }
 :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
@@ -86,6 +87,7 @@ a { color: inherit; }
 .page {
   position: relative;
   background-color: var(--bg);
+  overflow-x: clip;
 }
 .g12 {
   display: grid;
@@ -95,7 +97,7 @@ a { color: inherit; }
   position: relative;
   z-index: 2;
 }
-.g12 > * { min-width: 0; }
+.g12 > * { min-width: 0; max-width: 100%; }
 
 /* ---------- STICKY TACTICAL NAVIGATION ---------- */
 .nav {
@@ -227,6 +229,8 @@ a { color: inherit; }
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
   border-top: 1px solid var(--ink);
   border-bottom: 1px solid var(--ink);
   padding: 4px 0;
@@ -239,8 +243,9 @@ a { color: inherit; }
 }
 .calib .ticks-line {
   flex: 1;
+  min-width: 40px;
   height: 6px;
-  margin: 0 16px;
+  margin: 0 8px;
   background-image: repeating-linear-gradient(to right, var(--ink) 0, var(--ink) 1px, transparent 1px, transparent 12px);
 }
 
@@ -251,21 +256,24 @@ a { color: inherit; }
   letter-spacing: .12em;
   text-transform: uppercase;
   font-weight: 700;
+  overflow-wrap: break-word;
 }
 .meta {
   font-weight: 700;
   font-size: 14px;
   line-height: 1.3;
   letter-spacing: -.01em;
+  overflow-wrap: anywhere;
 }
 .mega {
   font-family: var(--display);
   font-weight: 900;
   text-transform: uppercase;
   letter-spacing: -.02em;
-  line-height: .86;
-  font-size: clamp(54px, 13.5cqi, 168px);
+  line-height: .88;
+  font-size: clamp(36px, 13.5cqi, 168px);
   margin: 0;
+  overflow-wrap: break-word;
 }
 .h2 {
   font-family: var(--display);
@@ -360,6 +368,8 @@ strong { font-weight: 800; }
 .frame-meta {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
   font-family: var(--mono);
   font-size: 11px;
   letter-spacing: .1em;
@@ -470,14 +480,17 @@ section {
   position: absolute;
   top: -11px;
   left: 16px;
+  max-width: calc(100% - 32px);
   background: var(--bg);
   border: 1px solid var(--ink);
   padding: 1px 8px;
   font-family: var(--mono);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: .1em;
+  letter-spacing: .08em;
+  line-height: 1.25;
   text-transform: uppercase;
+  overflow-wrap: break-word;
 }
 .callout.ink {
   background: var(--ink);
@@ -527,7 +540,7 @@ section {
 .eq {
   border: 1px solid var(--ink);
   border-left: 8px solid var(--signal);
-  padding: calc(var(--u) * 2.5) calc(var(--u) * 3);
+  padding: calc(var(--u) * 3.5) calc(var(--u) * 3) calc(var(--u) * 2.5);
   background: var(--paper);
   position: relative;
   overflow-x: auto;
@@ -557,14 +570,18 @@ section {
   color: var(--paper);
   padding: 2px 6px;
 }
-.eq mjx-container { font-size: 118% !important; margin: 6px 0 !important; }
-.eq mjx-container[display="true"] {
-  min-height: 58px;
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
+.eq mjx-container { font-size: 115% !important; margin: 6px 0 !important; max-width: 100%; }
+.eq mjx-container[display="true"],
+mjx-container[display="true"] {
+  min-height: 52px;
+  display: block !important;
+  text-align: center;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 4px;
 }
-.eq.big mjx-container { font-size: 140% !important; }
+.eq.big mjx-container { font-size: 135% !important; }
 .eq p {
   margin: var(--u) 0 0;
   font-size: 13px;
@@ -608,10 +625,15 @@ section {
 }
 .list li {
   display: grid;
-  grid-template-columns: 76px 1fr;
+  grid-template-columns: 76px minmax(0, 1fr);
   gap: calc(var(--u) * 2);
   padding-block: calc(var(--u) * 2.5);
   border-top: 1px solid var(--ink);
+}
+.list li > div {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 .list li:last-child { border-bottom: 1px solid var(--ink); }
 .list .k {
@@ -950,6 +972,7 @@ footer {
 .right { text-align: right; }
 
 @media (max-width: 960px) {
+  .g12 { column-gap: calc(var(--u) * 2); }
   .s9, .s8, .s7, .s6, .s5 { grid-column: span 12; }
   .s4, .s3 { grid-column: span 6; }
   .dossier-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -963,24 +986,69 @@ footer {
   .sim .out > div:nth-child(-n+2) { border-bottom: 1px solid var(--ink); }
   .right { text-align: left; }
   .shead .right { text-align: right; }
+  mjx-container[display="true"] svg { max-width: 100%; height: auto; }
 }
 
 @media (max-width: 600px) {
-  .s4, .s3 { grid-column: span 12; }
+  .wrap {
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+  }
+  .g12 {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+    row-gap: calc(var(--u) * 2.5);
+  }
+  .s12, .s9, .s8, .s7, .s6, .s5, .s4, .s3 { grid-column: 1 / -1; }
+  .shead .right { text-align: left; }
   .dossier-nav { grid-template-columns: 1fr; }
   .dossier-nav a { border-right: 0 !important; border-bottom: 1px solid var(--ink); }
   .dossier-nav a:last-child { border-bottom: 0; }
   .bar { grid-template-columns: 1fr; }
   .bar .lab { display: none; }
-  .list li { grid-template-columns: 1fr; gap: var(--u); }
+  .bar .band { padding: calc(var(--u) * 1.5) calc(var(--u) * 2); font-size: clamp(20px, 6vw, 30px); }
+  .cross {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 0;
+    overflow: hidden;
+  }
+  .cross .c4, .cross .c10 { display: none; }
+  .cross .c1 { grid-column: 1; }
+  .cross .c7 { grid-column: 2; justify-self: center; }
+  .cross .c13 { grid-column: 3; justify-self: end; }
+  .cross .c1::before { left: 0; }
+  .cross .c1::after { left: 0; }
+  .cross .c13::before { left: auto; right: 0; }
+  .cross .c13::after { left: auto; right: 0; }
+  .list li { grid-template-columns: minmax(0, 1fr); gap: var(--u); }
   .guides { background-size: 80px 80px; }
-  .frame { padding: calc(var(--u) * 4) calc(var(--u) * 2.5); }
+  .frame { padding: calc(var(--u) * 3.5) calc(var(--u) * 2); }
+  .mega { font-size: clamp(32px, 11.5vw, 52px); line-height: .92; }
+  .mega .cp-lp-pill { display: inline-block; margin-left: 0 !important; margin-top: 8px; }
+  .calib .ticks-line { display: none; }
   section { padding-block: calc(var(--u) * 6) calc(var(--u) * 3); }
+  .callout { padding: calc(var(--u) * 3.5) calc(var(--u) * 2) calc(var(--u) * 2.5); }
+  .callout::before { left: 10px; max-width: calc(100% - 20px); font-size: 9.5px; }
+  .bracket-box { padding: calc(var(--u) * 2.5) calc(var(--u) * 2); }
+  .eq { padding: calc(var(--u) * 4) calc(var(--u) * 2) calc(var(--u) * 2); }
+  .eq mjx-container { font-size: 96% !important; }
+  .eq.big mjx-container { font-size: 104% !important; }
+  mjx-container[display="true"] svg { max-width: 100%; height: auto; }
+  .schematic .sch-body { padding: calc(var(--u) * 1.5); }
+  .schematic .sch-head, .schematic .sch-foot { padding: 8px 10px; font-size: 10.5px; }
+  .sim .top { padding: 10px 12px; }
+  .sim .ctrl > div { padding: calc(var(--u) * 2); }
+  .seg { flex-wrap: wrap; }
+  .seg button { flex: 1 1 auto; min-width: 80px; white-space: normal; }
+  .range output { min-width: 60px; font-size: 26px; }
   .sim .out { grid-template-columns: 1fr; }
-  .sim .out > div { border-right: 0 !important; border-bottom: 1px solid var(--ink); }
+  .sim .out > div { border-right: 0 !important; border-bottom: 1px solid var(--ink); padding: calc(var(--u) * 2); }
   .sim .out > div:last-child { border-bottom: 0; }
-  .defs { grid-template-columns: 1fr; gap: 6px; }
+  .sim .out .v { font-size: clamp(24px, 9vw, 38px); white-space: normal; }
+  .defs { grid-template-columns: 1fr; gap: 6px; padding: calc(var(--u) * 2); }
   .defs dd { margin-bottom: var(--u); }
+  th, td { padding: 8px 10px; font-size: 12.5px; }
+  .footer-sig { font-size: clamp(28px, 9vw, 48px); overflow-wrap: break-word; }
 }
 </style>
 </head>
@@ -1043,7 +1111,7 @@ footer {
       <h1 class="mega">
         <span>PRODUCCIÓN</span><br>
         <span style="color:var(--signal)">&amp; COSTOS</span>
-        <span class="num" style="font-size:.42em;vertical-align:.75em;letter-spacing:.02em;background:var(--ink);color:var(--paper);padding:4px 12px;margin-left:8px">CP // LP</span>
+        <span class="num cp-lp-pill" style="font-size:.42em;vertical-align:.75em;letter-spacing:.02em;background:var(--ink);color:var(--paper);padding:4px 12px;margin-left:8px">CP // LP</span>
       </h1>
       <div class="calib">
         <span>00.00 // INPUTS: TIERRA (T) · CAPITAL (K) · TRABAJO (L)</span>
@@ -1425,7 +1493,7 @@ footer {
             </p>
             <div class="eq" style="margin-top:8px">
               <span class="eqk">PASO 1 · Q(L)</span>
-              \[ Q = -\frac{2}{3}L^3 + \frac{1}{2}K\,L^2 \xrightarrow{\bar{K}=100} Q(L) = -\frac{2}{3}L^3 + 50L^2 \]
+              \[ \begin{aligned} Q &= -\frac{2}{3}L^3 + \frac{1}{2}K\,L^2 \\ &\xrightarrow{\bar{K}=100} Q(L) = -\frac{2}{3}L^3 + 50L^2 \end{aligned} \]
               <p>Al reemplazar \(\bar{K}=100\), la producción depende únicamente del factor variable \(L\).</p>
             </div>
             <div class="eq" style="margin-top:8px">
@@ -1445,7 +1513,7 @@ footer {
                   <h4>1. Máximo Nivel de Producción Total (\(PMg_L = 0\))</h4>
                   <p>
                     Se iguala la productividad marginal a cero y se extrae factor común \(L\):
-                    \[ -2L^2 + 100L = 0 \implies L\,(-2L + 100) = 0 \implies -2L + 100 = 0 \implies \mathbf{L_B = 50\text{ trabajadores}} \]
+                    \[ \begin{aligned} -2L^2 + 100L &= 0 \implies L\,(-2L + 100) = 0 \\ -2L + 100 &= 0 \implies \mathbf{L_B = 50\text{ trabajadores}} \end{aligned} \]
                     Reemplazando \(L=50\) en \(Q(L)\): \(Q_{\max} = -\frac{2}{3}(50)^3 + 50(50)^2 = \mathbf{41.666,67\text{ pizzas}}\).
                   </p>
                 </div>
@@ -1456,7 +1524,7 @@ footer {
                   <h4>2. Máxima Productividad Media e Inicio de la Zona Económica (\(\frac{dPMe_L}{dL} = 0\) o \(PMg_L = PMe_L\))</h4>
                   <p>
                     Para hallar el máximo de \(PMe_L\) de la forma más directa, se deriva \(PMe_L\) respecto de \(L\) y se iguala a cero:
-                    \[ \frac{d(PMe_L)}{dL} = -\frac{4}{3}L + 50 = 0 \implies L_C = \frac{50 \cdot 3}{4} = \mathbf{37,5\text{ trabajadores}} \]
+                    \[ \begin{aligned} \frac{d(PMe_L)}{dL} &= -\frac{4}{3}L + 50 = 0 \\ L_C &= \frac{50 \cdot 3}{4} = \mathbf{37,5\text{ trabajadores}} \end{aligned} \]
                     Reemplazando \(L=37,5\): \(PMe_{L,\max} = \mathbf{937,5\text{ pizzas/trab.}}\) y \(Q_C = \mathbf{35.156,25\text{ pizzas}}\).<br>
                     <em>La Zona Económica de Producción (Zona II) abarca desde \(L = 37,5\) hasta \(L = 50\).</em>
                   </p>
@@ -1468,7 +1536,7 @@ footer {
                   <h4>3. Máxima Productividad Marginal, Punto de Inflexión e Inicio de la LRMD (\(\frac{dPMg_L}{dL} = 0\))</h4>
                   <p>
                     Se deriva la función de productividad marginal respecto de \(L\) y se iguala a cero:
-                    \[ \frac{d(PMg_L)}{dL} = -4L + 100 = 0 \implies \mathbf{L_A = 25\text{ trabajadores}} \]
+                    \[ \begin{aligned} \frac{d(PMg_L)}{dL} &= -4L + 100 = 0 \\ &\implies \mathbf{L_A = 25\text{ trabajadores}} \end{aligned} \]
                     Reemplazando \(L=25\): \(PMg_{L,\max} = \mathbf{1.250\text{ pizzas}}\) y \(Q_A = \mathbf{20.833,33\text{ pizzas}}\). A partir del trabajador 25 comienza la Ley de Rendimientos Marginales Decrecientes.
                   </p>
                 </div>
@@ -1900,7 +1968,7 @@ footer {
       <div class="s12">
         <div class="eq big">
           <span class="eqk">EQ-06 · CONDICIÓN DE EQUILIBRIO (TANGENCIA EN PUNTO H)</span>
-          \[ \text{Pendiente Isocuanta} = \text{Pendiente Isocosto} \implies RMST_{K,L} = \frac{w}{r} \implies \mathbf{\frac{PMg_L}{PMg_K} = \frac{w}{r}} \Longleftrightarrow \mathbf{\frac{PMg_L}{w} = \frac{PMg_K}{r}} \]
+          \[ \begin{aligned} \text{Pendiente Isocuanta} &= \text{Pendiente Isocosto} \implies RMST_{K,L} = \frac{w}{r} \\ \mathbf{\frac{PMg_L}{PMg_K}} &= \mathbf{\frac{w}{r}} \Longleftrightarrow \mathbf{\frac{PMg_L}{w} = \frac{PMg_K}{r}} \end{aligned} \]
           <p style="font-size:14px;color:var(--ink)">
             <strong>En ambos enfoques duales el óptimo se alcanza en el punto de tangencia H:</strong> La última igualdad (\(\frac{PMg_L}{w} = \frac{PMg_K}{r}\)), obtenida por pasaje de términos, expresa la ley económica fundamental del equilibrio del productor: <strong>en el óptimo, el último peso gastado en el factor Trabajo aporta exactamente la misma productividad marginal que el último peso gastado en el factor Capital</strong>.
           </p>
@@ -2050,7 +2118,7 @@ footer {
             </p>
             <div class="eq" style="margin-top:10px">
               <span class="eqk">TANGENCIA</span>
-              \[ PMg_L = \frac{\partial Q}{\partial L} = 100K \quad;\quad PMg_K = \frac{\partial Q}{\partial K} = 100L \implies \frac{PMg_L}{PMg_K} = \frac{w}{r} \implies \frac{100K}{100L} = \frac{10}{20} \implies \frac{K}{L} = \frac{1}{2} \implies \mathbf{L = 2K} \]
+              \[ \begin{aligned} PMg_L &= \frac{\partial Q}{\partial L} = 100K \quad;\quad PMg_K = \frac{\partial Q}{\partial K} = 100L \\ \frac{PMg_L}{PMg_K} &= \frac{w}{r} \implies \frac{100K}{100L} = \frac{10}{20} \implies \frac{K}{L} = \frac{1}{2} \implies \mathbf{L = 2K} \end{aligned} \]
               <p><strong>Interpretación:</strong> En cualquier óptimo de largo plazo con estos precios, la empresa siempre contratará <strong>el doble de unidades de Trabajo que de Capital (\(L = 2K\))</strong>. La diferencia entre ambos ejercicios radica exclusivamente en dónde se reemplaza esta relación \(L = 2K\) en el Paso 2.</p>
             </div>
           </div>

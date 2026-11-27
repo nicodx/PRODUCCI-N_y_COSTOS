@@ -1,0 +1,3066 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SYS-MICRO 02 · PRODUCCIÓN Y COSTOS (CP / LP)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Geist:wght@400;500;600;700;800;900&family=Geist+Mono:wght@400;500;700&display=swap">
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+    svg: { fontCache: 'global' },
+    options: { enableMenu: false }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" defer></script>
+<style>
+/* ==========================================================================
+   SWISS INTERNATIONAL STYLE · CONTEMPORARY BRUTALIST DEFENSE DOSSIER
+   Strict 12-column modular grid, 8pt base, warm technical paper background,
+   deep carbon black typography, vivid industrial safety orange (#FF4F00).
+   No gradients, no glossy 3D effects, sharp edges, flat vector geometry.
+   ========================================================================== */
+:root {
+  --bg: #F3F1EC;
+  --paper: #FAF9F6;
+  --ink: #0D0D0D;
+  --ink-muted: #383835;
+  --signal: #FF4F00;
+  --grid: #DCD9D0;
+  --grid-soft: #E7E4DC;
+  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Helvetica, sans-serif;
+  --sans: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --u: 8px;
+  --maxw: 1320px;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+  background: var(--bg);
+  color: var(--ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+
+/* ---------- STRUCTURAL GRID & REGISTRATION GUIDES ---------- */
+.wrap {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  position: relative;
+  z-index: 2;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.guides {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    linear-gradient(to right, var(--grid-soft) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-soft) 1px, transparent 1px);
+  background-size: 120px 120px;
+  background-position: center top;
+}
+.page {
+  position: relative;
+  background-color: var(--bg);
+}
+.g12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: calc(var(--u) * 3);
+  row-gap: calc(var(--u) * 3);
+  position: relative;
+  z-index: 2;
+}
+.g12 > * { min-width: 0; }
+
+/* ---------- STICKY TACTICAL NAVIGATION ---------- */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--paper);
+  border-bottom: 2px solid var(--signal);
+}
+.nav .wrap {
+  display: flex;
+  align-items: stretch;
+  gap: calc(var(--u) * 2);
+  height: 56px;
+}
+.nav .id {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  display: flex;
+  align-items: center;
+  gap: var(--u);
+  white-space: nowrap;
+  padding-right: var(--u);
+  border-right: 1px solid #2A2A2A;
+}
+.nav .id span {
+  background: var(--signal);
+  color: var(--ink);
+  padding: 3px 7px;
+  font-weight: 700;
+}
+.nav ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 0;
+}
+.nav ol::-webkit-scrollbar { display: none; }
+.nav li a {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 12px;
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border-bottom: 3px solid transparent;
+  color: #D8D6CF;
+}
+.nav li a b {
+  color: var(--signal);
+  margin-right: 6px;
+  font-weight: 700;
+}
+.nav li a:hover,
+.nav li a.on {
+  color: var(--paper);
+  background: #1A1A1A;
+  border-bottom-color: var(--signal);
+}
+
+/* ---------- SIGNAL BARS & REGISTRATION MARKS ---------- */
+.bar {
+  display: grid;
+  grid-template-columns: minmax(72px, 1fr) minmax(0, 10fr) minmax(72px, 1fr);
+  column-gap: calc(var(--u) * 3);
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+.bar .lab {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.bar .lab.r { text-align: right; }
+.bar .band {
+  background: var(--signal);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .01em;
+  line-height: 1;
+  padding: calc(var(--u) * 1.75) calc(var(--u) * 3);
+  font-size: clamp(22px, 3.4vw, 42px);
+}
+
+.cross {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: calc(var(--u) * 3);
+  height: 32px;
+  position: relative;
+  z-index: 2;
+}
+.cross span { position: relative; }
+.cross span::before,
+.cross span::after {
+  content: "";
+  position: absolute;
+  background: var(--ink);
+}
+.cross span::before { width: 22px; height: 2px; left: -11px; top: 15px; }
+.cross span::after { width: 2px; height: 22px; left: -1px; top: 5px; }
+.cross .c1 { grid-column: 1; }
+.cross .c4 { grid-column: 4; }
+.cross .c7 { grid-column: 7; }
+.cross .c10 { grid-column: 10; }
+.cross .c13 { grid-column: 12; justify-self: end; }
+.cross .c13::before { left: auto; right: -11px; }
+.cross .c13::after { left: auto; right: -1px; }
+
+/* Calibration ruler strip */
+.calib {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  padding: 4px 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-block: calc(var(--u) * 2);
+}
+.calib .ticks-line {
+  flex: 1;
+  height: 6px;
+  margin: 0 16px;
+  background-image: repeating-linear-gradient(to right, var(--ink) 0, var(--ink) 1px, transparent 1px, transparent 12px);
+}
+
+/* ---------- TYPOGRAPHY HIERARCHY ---------- */
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.meta {
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+}
+.mega {
+  font-family: var(--display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -.02em;
+  line-height: .86;
+  font-size: clamp(54px, 13.5cqi, 168px);
+  margin: 0;
+}
+.h2 {
+  font-family: var(--display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -.015em;
+  line-height: .92;
+  font-size: clamp(38px, 6.2vw, 86px);
+  margin: 0;
+  text-wrap: balance;
+}
+.h3 {
+  font-family: var(--display);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+  line-height: 1.1;
+  font-size: clamp(24px, 2.6vw, 34px);
+  margin: 0;
+  text-wrap: balance;
+}
+.h3 mjx-container {
+  font-size: 88% !important;
+  vertical-align: baseline !important;
+  margin: 0 2px !important;
+}
+.h4 {
+  font-family: var(--sans);
+  font-weight: 800;
+  letter-spacing: -.02em;
+  line-height: 1.2;
+  font-size: 18px;
+  margin: 0 0 6px;
+}
+.body {
+  font-size: 15px;
+  line-height: 1.6;
+  max-width: 68ch;
+  margin: 0;
+}
+.body + .body { margin-top: calc(var(--u) * 2); }
+.small { font-size: 13.5px; line-height: 1.55; }
+.num { font-variant-numeric: tabular-nums; }
+strong { font-weight: 800; }
+
+/* ---------- HERO POSTER MODULE ---------- */
+.hero { padding-block: calc(var(--u) * 4) 0; }
+.hero .row { padding-block: calc(var(--u) * 2.5); }
+.spread {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--u);
+  flex-wrap: wrap;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: calc(var(--u) * 1.5);
+}
+.spread .meta {
+  font-family: var(--display);
+  font-size: clamp(18px, 2.2vw, 28px);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: .01em;
+}
+.frame {
+  position: relative;
+  padding: calc(var(--u) * 6) calc(var(--u) * 4);
+  margin-block: calc(var(--u) * 2);
+  container-type: inline-size;
+  background: var(--paper);
+  border: 1px solid var(--grid);
+}
+/* Thin orange corner brackets + military registration tabs */
+.frame i {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border: 0 solid var(--signal);
+  pointer-events: none;
+}
+.frame i.tl { top: -1px; left: -1px; border-top-width: 3px; border-left-width: 3px; }
+.frame i.tr { top: -1px; right: -1px; border-top-width: 3px; border-right-width: 3px; }
+.frame i.bl { bottom: -1px; left: -1px; border-bottom-width: 3px; border-left-width: 3px; }
+.frame i.br { bottom: -1px; right: -1px; border-bottom-width: 3px; border-right-width: 3px; }
+.frame i::before {
+  content: "";
+  position: absolute;
+  background: var(--signal);
+}
+.frame i.tl::before, .frame i.tr::before { top: -6px; width: 24px; height: 6px; left: 12px; }
+.frame i.bl::before, .frame i.br::before { bottom: -6px; width: 24px; height: 6px; left: 12px; }
+
+.frame-meta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  margin-bottom: calc(var(--u) * 2);
+  color: var(--ink-muted);
+}
+.tag {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.tag.o { background: var(--signal); color: var(--ink); }
+
+/* Quick Index Dossier Cards in Hero */
+.dossier-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  margin-top: calc(var(--u) * 3);
+}
+.dossier-nav a {
+  padding: calc(var(--u) * 2.5);
+  border-right: 1px solid var(--ink);
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: calc(var(--u) * 1.5);
+  transition: background .15s;
+}
+.dossier-nav a:last-child { border-right: 0; }
+.dossier-nav a:hover { background: var(--signal); color: var(--ink); }
+.dossier-nav .d-top {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.dossier-nav .d-title {
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 900;
+  line-height: .95;
+  text-transform: uppercase;
+}
+.dossier-nav .d-sub {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+.dossier-nav a:hover .d-sub { color: var(--ink); }
+
+/* ---------- SECTIONS & INFORMATION BLOCKS ---------- */
+section {
+  position: relative;
+  padding-block: calc(var(--u) * 9) calc(var(--u) * 4);
+}
+.shead {
+  border-top: 3px solid var(--ink);
+  padding-top: calc(var(--u) * 2);
+  margin-bottom: calc(var(--u) * 5);
+  align-items: center;
+}
+.code {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.code.o {
+  color: var(--ink);
+  background: var(--signal);
+  padding: 3px 8px;
+}
+.code.b {
+  color: var(--paper);
+  background: var(--ink);
+  padding: 3px 8px;
+}
+
+.callout {
+  border: 2px solid var(--ink);
+  padding: calc(var(--u) * 3);
+  position: relative;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+}
+.callout > .eq:last-child {
+  margin-top: auto !important;
+  height: auto;
+}
+.callout::before {
+  content: attr(data-k);
+  position: absolute;
+  top: -11px;
+  left: 16px;
+  background: var(--bg);
+  border: 1px solid var(--ink);
+  padding: 1px 8px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.callout.ink {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.callout.ink::before {
+  background: var(--signal);
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.callout.accent {
+  border-color: var(--ink);
+  background: var(--paper);
+  border-top: 6px solid var(--signal);
+}
+/* Corner bracketed box */
+.bracket-box {
+  position: relative;
+  padding: calc(var(--u) * 3);
+  background: var(--paper);
+  border: 1px solid var(--grid);
+}
+.bracket-box::before,
+.bracket-box::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border: 0 solid var(--signal);
+  pointer-events: none;
+}
+.bracket-box::before {
+  top: -1px;
+  left: -1px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+.bracket-box::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+
+/* ---------- EQUATION & FORMULA MODULES ---------- */
+.eq {
+  border: 1px solid var(--ink);
+  border-left: 8px solid var(--signal);
+  padding: calc(var(--u) * 2.5) calc(var(--u) * 3);
+  background: var(--paper);
+  position: relative;
+  overflow-x: auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  max-width: 100%;
+}
+.g12 > .eq,
+.g12 > div > .eq:only-child {
+  height: 100%;
+}
+.callout > .eq:last-child {
+  margin-top: auto !important;
+  min-height: 140px;
+}
+.eq .eqk {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 2px 6px;
+}
+.eq mjx-container { font-size: 118% !important; margin: 6px 0 !important; }
+.eq mjx-container[display="true"] {
+  min-height: 58px;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+}
+.eq.big mjx-container { font-size: 140% !important; }
+.eq p {
+  margin: var(--u) 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+  flex: 1;
+}
+
+/* ---------- STRUCTURED LISTS & DEFINITIONS ---------- */
+.defs {
+  display: grid;
+  grid-template-columns: minmax(72px, auto) 1fr;
+  gap: calc(var(--u) * 1.5) calc(var(--u) * 2.5);
+  margin: 0;
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  padding: calc(var(--u) * 2.5);
+}
+.defs dt {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 13px;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 2px 8px;
+  align-self: start;
+  text-align: center;
+}
+.defs dd {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+.list li {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: calc(var(--u) * 2);
+  padding-block: calc(var(--u) * 2.5);
+  border-top: 1px solid var(--ink);
+}
+.list li:last-child { border-bottom: 1px solid var(--ink); }
+.list .k {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: .06em;
+  padding-top: 2px;
+}
+.list .k span {
+  background: var(--signal);
+  color: var(--ink);
+  padding: 2px 6px;
+}
+.list h4 {
+  margin: 0 0 6px;
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -.01em;
+}
+.list p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  max-width: 72ch;
+}
+
+/* ---------- TABLES ---------- */
+.tbl {
+  overflow-x: auto;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  max-width: 100%;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 460px;
+  font-variant-numeric: tabular-nums;
+}
+th, td {
+  text-align: right;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--grid);
+  border-right: 1px solid var(--grid);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+th:last-child, td:last-child {
+  border-right: 0;
+  white-space: normal;
+}
+th:first-child, td:first-child { text-align: left; }
+thead th {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  background: var(--ink);
+  color: var(--paper);
+  border-bottom: 2px solid var(--ink);
+  border-right-color: #2C2C2C;
+}
+tbody tr:last-child td { border-bottom: 0; }
+tr.hl td {
+  background: var(--signal);
+  color: var(--ink);
+  font-weight: 800;
+  border-bottom-color: var(--ink);
+  border-right-color: rgba(0,0,0,.2);
+}
+tr.hl-dark td {
+  background: #1F1F1D;
+  color: var(--paper);
+  font-weight: 700;
+}
+tr.sub-hl td {
+  background: #ECE9E0;
+  font-weight: 700;
+}
+td b { font-weight: 800; }
+
+/* ---------- KPI / METRIC BLOCKS ---------- */
+.kpi {
+  border-top: 3px solid var(--ink);
+  background: var(--paper);
+  padding: calc(var(--u) * 2);
+  border-left: 1px solid var(--grid);
+  border-right: 1px solid var(--grid);
+  border-bottom: 1px solid var(--grid);
+  container-type: inline-size;
+}
+.kpi .l {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.kpi .v {
+  font-family: var(--display);
+  font-weight: 900;
+  letter-spacing: -.02em;
+  line-height: .95;
+  font-size: clamp(34px, 18cqi, 64px);
+  white-space: nowrap;
+  margin-top: calc(var(--u) * 1);
+}
+.kpi .u {
+  display: inline-block;
+  margin-top: var(--u);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 3px 6px;
+  text-transform: uppercase;
+}
+.kpi .u.o { background: var(--signal); color: var(--ink); }
+.kpi .d { font-size: 12.5px; margin-top: var(--u); line-height: 1.4; }
+
+/* ---------- TECHNICAL SCHEMATIC SVG CONTAINERS ---------- */
+.schematic {
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  position: relative;
+}
+.schematic .sch-head {
+  background: var(--ink);
+  color: var(--paper);
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--u);
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.schematic .sch-head span.o {
+  background: var(--signal);
+  color: var(--ink);
+  padding: 2px 6px;
+}
+.schematic .sch-body {
+  padding: calc(var(--u) * 2.5);
+  position: relative;
+}
+.schematic svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  font-family: var(--mono);
+}
+.schematic .sch-foot {
+  border-top: 1px solid var(--ink);
+  padding: 10px 14px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  line-height: 1.45;
+  background: #EFECE4;
+  display: flex;
+  justify-content: space-between;
+  gap: calc(var(--u) * 2);
+  flex-wrap: wrap;
+}
+
+/* ---------- INTERACTIVE SIMULATORS ---------- */
+.sim {
+  border: 2px solid var(--ink);
+  background: var(--paper);
+}
+.sim .top {
+  background: var(--ink);
+  color: var(--paper);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--u);
+  padding: 12px 16px;
+  flex-wrap: wrap;
+  border-bottom: 2px solid var(--signal);
+}
+.sim .top .code { color: var(--paper); }
+.sim .ctrl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-bottom: 2px solid var(--ink);
+}
+.sim .ctrl > div {
+  padding: calc(var(--u) * 2.5);
+  border-right: 1px solid var(--ink);
+  min-width: 0;
+}
+.sim .ctrl > div:last-child { border-right: 0; }
+.seg {
+  display: flex;
+  border: 2px solid var(--ink);
+  margin-top: var(--u);
+}
+.seg button {
+  flex: 1;
+  border: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 700 11px/1.2 var(--mono);
+  letter-spacing: .06em;
+  padding: 10px 6px;
+  cursor: pointer;
+  text-transform: uppercase;
+}
+.seg button + button { border-left: 2px solid var(--ink); }
+.seg button[aria-pressed="true"] {
+  background: var(--signal);
+  color: var(--ink);
+}
+.seg button:hover:not([aria-pressed="true"]) { background: var(--grid-soft); }
+.range {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 2);
+  margin-top: var(--u);
+}
+.range output {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: 32px;
+  letter-spacing: -.02em;
+  min-width: 76px;
+  font-variant-numeric: tabular-nums;
+}
+input[type=range] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 24px;
+  background: transparent;
+  min-width: 0;
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-runnable-track { height: 4px; background: var(--ink); }
+input[type=range]::-moz-range-track { height: 4px; background: var(--ink); }
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 26px;
+  background: var(--signal);
+  border: 2px solid var(--ink);
+  margin-top: -11px;
+  border-radius: 0;
+}
+input[type=range]::-moz-range-thumb {
+  width: 16px;
+  height: 26px;
+  background: var(--signal);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+}
+.sim .out {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.sim .out > div {
+  padding: calc(var(--u) * 2.5);
+  border-right: 1px solid var(--ink);
+  min-width: 0;
+  container-type: inline-size;
+}
+.sim .out > div:last-child { border-right: 0; }
+.sim .out .v {
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(28px, 18cqi, 52px);
+  letter-spacing: -.02em;
+  line-height: 1;
+  margin-top: var(--u);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.sim .out .v.o {
+  color: var(--ink);
+  background: var(--signal);
+  display: inline-block;
+  padding: 2px 8px;
+}
+.sim .note {
+  border-top: 1px solid var(--ink);
+  padding: 12px 16px;
+  font-size: 12px;
+  font-family: var(--mono);
+  letter-spacing: .02em;
+  background: #EFECE4;
+}
+
+/* ---------- FOOTER ---------- */
+footer {
+  padding-block: calc(var(--u) * 8) calc(var(--u) * 6);
+  border-top: 3px solid var(--ink);
+  margin-top: calc(var(--u) * 6);
+}
+.footer-sig {
+  font-family: var(--display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -.02em;
+  line-height: .92;
+  font-size: clamp(36px, 6vw, 76px);
+  margin: 0;
+}
+.foot-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  line-height: 1.6;
+}
+
+/* ---------- GRID SPANS & RESPONSIVE BREAKPOINTS ---------- */
+.s12 { grid-column: span 12; }
+.s9  { grid-column: span 9; }
+.s8  { grid-column: span 8; }
+.s7  { grid-column: span 7; }
+.s6  { grid-column: span 6; }
+.s5  { grid-column: span 5; }
+.s4  { grid-column: span 4; }
+.s3  { grid-column: span 3; }
+.right { text-align: right; }
+
+@media (max-width: 960px) {
+  .s9, .s8, .s7, .s6, .s5 { grid-column: span 12; }
+  .s4, .s3 { grid-column: span 6; }
+  .dossier-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dossier-nav a:nth-child(2) { border-right: 0; }
+  .dossier-nav a:nth-child(-n+2) { border-bottom: 1px solid var(--ink); }
+  .sim .ctrl { grid-template-columns: 1fr; }
+  .sim .ctrl > div { border-right: 0; border-bottom: 1px solid var(--ink); }
+  .sim .ctrl > div:last-child { border-bottom: 0; }
+  .sim .out { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sim .out > div:nth-child(2) { border-right: 0; }
+  .sim .out > div:nth-child(-n+2) { border-bottom: 1px solid var(--ink); }
+  .right { text-align: left; }
+  .shead .right { text-align: right; }
+}
+
+@media (max-width: 600px) {
+  .s4, .s3 { grid-column: span 12; }
+  .dossier-nav { grid-template-columns: 1fr; }
+  .dossier-nav a { border-right: 0 !important; border-bottom: 1px solid var(--ink); }
+  .dossier-nav a:last-child { border-bottom: 0; }
+  .bar { grid-template-columns: 1fr; }
+  .bar .lab { display: none; }
+  .list li { grid-template-columns: 1fr; gap: var(--u); }
+  .guides { background-size: 80px 80px; }
+  .frame { padding: calc(var(--u) * 4) calc(var(--u) * 2.5); }
+  section { padding-block: calc(var(--u) * 6) calc(var(--u) * 3); }
+  .sim .out { grid-template-columns: 1fr; }
+  .sim .out > div { border-right: 0 !important; border-bottom: 1px solid var(--ink); }
+  .sim .out > div:last-child { border-bottom: 0; }
+  .defs { grid-template-columns: 1fr; gap: 6px; }
+  .defs dd { margin-bottom: var(--u); }
+}
+</style>
+</head>
+<body>
+
+<!-- ================= STICKY NAVIGATION ================= -->
+<nav class="nav" aria-label="Navegación Principal del Dossier">
+  <div class="wrap">
+    <div class="id"><span>SYS-02</span>MICRO·UADE</div>
+    <ol id="navlist">
+      <li><a href="#s01"><b>01</b>Horizonte CP/LP</a></li>
+      <li><a href="#s02"><b>02</b>Producción CP</a></li>
+      <li><a href="#s03"><b>03</b>Producción LP</a></li>
+      <li><a href="#s04"><b>04</b>Equilibrio &amp; Escala</a></li>
+      <li><a href="#s05"><b>05</b>Costos CP</a></li>
+      <li><a href="#s06"><b>06</b>Costos LP</a></li>
+      <li><a href="#s07"><b>07</b>Formulario &amp; Fuentes</a></li>
+    </ol>
+  </div>
+</nav>
+
+<div class="page">
+<div class="guides" aria-hidden="true"></div>
+
+<!-- ================= HERO POSTER ================= -->
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="lab">SPEC // 02</div>
+      <div class="band">TEORÍA DE LA PRODUCCIÓN Y ESTRUCTURA DE COSTOS</div>
+      <div class="lab r num">REV 4.0 · UADE</div>
+    </div>
+
+    <div class="cross" aria-hidden="true">
+      <span class="c1"></span><span class="c4"></span><span class="c7"></span><span class="c10"></span><span class="c13"></span>
+    </div>
+
+    <div class="row spread">
+      <span class="meta">MICROECONOMÍA</span>
+      <span class="meta">CORTO PLAZO</span>
+      <span class="meta">LARGO PLAZO</span>
+      <span class="meta">DUALIDAD &amp; ESCALA</span>
+    </div>
+
+    <div class="g12 row">
+      <div class="s6">
+        <div class="meta">CÁTEDRA: LIC. MAXIMILIANO LÓPEZ<br>DEPTO. DE ECONOMÍA Y FINANZAS · UADE</div>
+      </div>
+      <div class="s6 right">
+        <div class="meta">CLASIFICACIÓN: DOSSIER TÉCNICO ACADÉMICO<br><span class="num">REF: VID-3t-N2QduAWQ / ADBuWgoNOuc / Fx9BIEkLldY</span></div>
+      </div>
+    </div>
+
+    <div class="frame">
+      <i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i>
+      <div class="frame-meta">
+        <span>[ FIG-00 // ARQUITECTURA OPERATIVA DE LA EMPRESA ]</span>
+        <span>MOD: Q = f(K, L) &amp; CT = r·K + w·L</span>
+      </div>
+      <h1 class="mega">
+        <span>PRODUCCIÓN</span><br>
+        <span style="color:var(--signal)">&amp; COSTOS</span>
+        <span class="num" style="font-size:.42em;vertical-align:.75em;letter-spacing:.02em;background:var(--ink);color:var(--paper);padding:4px 12px;margin-left:8px">CP // LP</span>
+      </h1>
+      <div class="calib">
+        <span>00.00 // INPUTS: TIERRA (T) · CAPITAL (K) · TRABAJO (L)</span>
+        <div class="ticks-line"></div>
+        <span>OUTPUT: Q = PT // COSTO: CT = CF + CV</span>
+      </div>
+      <p class="body" style="max-width:92ch;font-size:16px;font-weight:500">
+        Dossier técnico integral y navegable estructurado sobre las tres clases magistrales de la facultad. Desarrolla con rigor analítico, tablas numéricas, demostraciones algebraicas, simuladores interactivos y esquemas vectoriales la <strong>Función de Producción de Corto Plazo</strong>, la <strong>Función de Producción de Largo Plazo</strong> (Isocuantas, Isocostos, Equilibrio Dual y Sendero de Expansión), los <strong>Costos de Corto Plazo</strong> (su simetría espejo con la productividad física) y los <strong>Costos de Largo Plazo</strong> (Tamaño de Planta, Envolvente y Economías de Escala).
+      </p>
+    </div>
+
+    <!-- 4-PILLAR TACTICAL DIRECTORY -->
+    <div class="dossier-nav" aria-label="Acceso rápido a los 4 pilares">
+      <a href="#s02">
+        <div class="d-top"><span>MOD-01</span><span>VID · 3t-N2QduAWQ</span></div>
+        <div class="d-title">PRODUCCIÓN DE CORTO PLAZO</div>
+        <div class="d-sub">Factor fijo K̄ · Ley de Rendimientos Marginales Decrecientes · 3 Zonas</div>
+      </a>
+      <a href="#s03">
+        <div class="d-top"><span>MOD-02</span><span>VID · ADBuWgoNOuc</span></div>
+        <div class="d-title">PRODUCCIÓN DE LARGO PLAZO</div>
+        <div class="d-sub">Isocuantas · RMST · Casos Especiales · Recta de Isocosto y Rotaciones</div>
+      </a>
+      <a href="#s05">
+        <div class="d-top"><span>MOD-03</span><span>VID · Fx9BIEkLldY [I]</span></div>
+        <div class="d-title">COSTOS DE CORTO PLAZO</div>
+        <div class="d-sub">CF, CV, CT, CMeF, CMeV, CMeT, CMg · Relación espejo con Producción</div>
+      </a>
+      <a href="#s06">
+        <div class="d-top"><span>MOD-04</span><span>VID · Fx9BIEkLldY [II]</span></div>
+        <div class="d-title">COSTOS DE LARGO PLAZO</div>
+        <div class="d-sub">Elección de Tamaño de Planta · Curva Envolvente CMeLP · Economías de Escala</div>
+      </a>
+    </div>
+
+    <div class="cross" aria-hidden="true" style="margin-top:calc(var(--u)*3)">
+      <span class="c1"></span><span class="c7"></span><span class="c13"></span>
+    </div>
+  </div>
+</header>
+
+<!-- =====================================================================
+     SECTION 01 · CRITERIO TEMPORAL EN ECONOMÍA (CORTO VS. LARGO PLAZO)
+     ===================================================================== -->
+<section id="s01">
+  <div class="wrap">
+    <div class="g12 shead">
+      <div class="s3"><span class="code o">SEC-01</span></div>
+      <div class="s6"><span class="eyebrow">Criterio de demarcación temporal · Factores Fijos vs. Variables</span></div>
+      <div class="s3 right"><span class="code">CETERIS PARIBUS</span></div>
+    </div>
+
+    <div class="g12">
+      <h2 class="h2 s9">Corto Plazo vs. Largo Plazo: la flexibilidad de los factores</h2>
+      <div class="s3 right" style="align-self:end"><span class="tag">FUNDAMENTO AXIOMÁTICO</span></div>
+
+      <div class="callout ink s12" data-k="DISTINCIÓN CONTABLE VS. CRITERIO ECONÓMICO">
+        <h3 class="h3">En economía el plazo no lo define el calendario, sino la rigidez de los insumos</h3>
+        <p class="body" style="margin-top:calc(var(--u)*1.5);max-width:95ch;font-size:16px">
+          Mientras que en <strong>contabilidad</strong> se utiliza una convención cronológica fija (corto plazo \(\le 1\text{ año}\) por el ejercicio contable; largo plazo \(> 1\text{ año}\)), en <strong>microeconomía</strong> el corto plazo puede durar 1 día, 20 días, 30 días o 3 años según la industria. La distinción depende exclusivamente de si la empresa puede o no modificar <strong>todos sus factores de producción</strong> (Tierra \(T\), Capital \(K\) y Trabajo \(L\)).
+        </p>
+      </div>
+
+      <div class="s6 callout" data-k="DEFINICIÓN // CORTO PLAZO (CP)">
+        <h3 class="h3">Al menos un factor permanece fijo (<span style="border-top:2.5px solid currentColor;display:inline-block;line-height:.82">K</span>)</h3>
+        <p class="small" style="margin:10px 0 16px">
+          Período de tiempo en el cual <strong>al menos uno de los factores de producción no puede ser modificado</strong> (permanece inamovible, usualmente el Capital \(\bar{K}\): tamaño de planta, hornos, maquinaria pesada), mientras que el resto de los factores es variable (usualmente el Trabajo \(L\), que puede contratarse o despedirse rápidamente o ajustar mediante horas extras).
+        </p>
+        <div class="eq">
+          <span class="eqk">CP-01</span>
+          \[ Q_{CP} = f(\bar{K},\, L) = f(L) \qquad \text{con } K = \bar{K}\text{ constante} \]
+          <p>En costos, el corto plazo se identifica inmediatamente por la presencia de <strong>Costos Fijos (\(CF > 0\))</strong>.</p>
+        </div>
+      </div>
+
+      <div class="s6 callout" data-k="DEFINICIÓN // LARGO PLAZO (LP)">
+        <h3 class="h3">Todos los factores son variables (K, L)</h3>
+        <p class="small" style="margin:10px 0 16px">
+          Horizonte temporal suficientemente amplio para que la empresa pueda <strong>modificar libremente todos sus factores productivos</strong>. El gerente puede sentarse a planificar tanto cuántas máquinas/hornos adicionales instalar como cuántos trabajadores contratar, redimensionando el tamaño mismo de la planta.
+        </p>
+        <div class="eq">
+          <span class="eqk">LP-01</span>
+          \[ Q_{LP} = f(K,\, L) \qquad \text{con } K\text{ y }L\text{ totalmente variables} \]
+          <p>En costos, en el largo plazo <strong>no existen costos fijos (\(CF = 0\))</strong>: todos los costos son variables.</p>
+        </div>
+      </div>
+
+      <!-- Case Study from Video 2: The Pizzeria -->
+      <div class="s12 bracket-box" style="margin-top:calc(var(--u)*2)">
+        <div class="eyebrow" style="color:var(--signal);margin-bottom:8px">CASO OPERATIVO DE CÁTEDRA · LA PIZZERÍA Y EL PLAZO DE INSTALACIÓN DE 30 DÍAS</div>
+        <div class="g12">
+          <div class="s4">
+            <h4 class="h4">1. Parámetros técnicos del modelo</h4>
+            <p class="small" style="margin:0">
+              La pizzería opera con dos factores: <strong>Capital (\(K\))</strong> = 1 horno pizzero, y <strong>Trabajo (\(L\))</strong> = empleados. Llamar al fabricante, comprar e instalar un nuevo horno operativo demora exactamente <strong>30 días</strong>. El proceso interno comprende <strong>3 estaciones o actividades</strong>: (1) Amasar y condimentar la pizza, (2) Hornearla (moverla según zonas de calor y retirarla), y (3) Cobrar, empaquetar y despachar al cliente.
+            </p>
+          </div>
+          <div class="s4">
+            <h4 class="h4">2. Decisión de Corto Plazo (&lt; 30 días)</h4>
+            <p class="small" style="margin:0">
+              Si el dueño informa al gerente que consiguió un nuevo contrato y necesita <strong>duplicar la producción para la semana próxima</strong> (7 días), el horno es inamovible (\(\bar{K}=1\)). La única vía para alcanzar esa meta es agregar factor variable \(L\) (más empleados u horas extras) sobre el mismo horno fijo.
+            </p>
+          </div>
+          <div class="s4">
+            <h4 class="h4">3. Supuesto Ceteris Paribus (Homogeneidad)</h4>
+            <p class="small" style="margin:0">
+              Para aislar cómo repercute la cantidad de trabajo \(L\) sobre el producto total \(Q\), se asume que <strong>todos los trabajadores son exactamente igual de hábiles y productivos</strong>. Si al agregar un empleado la producción salta más o menos, no se debe a que el nuevo empleado sea "mejor" o "peor", sino al grado de aprovechamiento o saturación del factor fijo (\(\bar{K}\)).
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 02 · FUNCIÓN DE PRODUCCIÓN DE CORTO PLAZO
+     ===================================================================== -->
+<section id="s02">
+  <div class="wrap">
+    <div class="g12 shead">
+      <div class="s3"><span class="code o">SEC-02</span></div>
+      <div class="s6"><span class="eyebrow">Producción con un insumo variable · Ley de Rendimientos Marginales Decrecientes</span></div>
+      <div class="s3 right"><span class="code">VID · 3t-N2QduAWQ</span></div>
+    </div>
+
+    <div class="g12">
+      <h2 class="h2 s9">Función de Producción de Corto Plazo</h2>
+      <div class="s3 right" style="align-self:end"><span class="tag o">PILAR 01 // PRODUCCIÓN CP</span></div>
+
+      <!-- Core Equations -->
+      <div class="s4">
+        <div class="eq">
+          <span class="eqk">EQ-01</span>
+          \[ Q = PT = f(\bar{K}, L) \]
+          <p><strong>Producto Total (\(Q\)):</strong> Cantidad máxima de unidades físicas (ej. pizzas/hora) obtenible para cada nivel de trabajo \(L\) con capital fijo \(\bar{K}\).</p>
+        </div>
+      </div>
+      <div class="s4">
+        <div class="eq">
+          <span class="eqk">EQ-02</span>
+          \[ PMe_L = \frac{Q}{L} \]
+          <p><strong>Productividad Media del Trabajo (\(PMe_L\)):</strong> Cantidad de unidades producidas en promedio por cada unidad de factor trabajo empleada.</p>
+        </div>
+      </div>
+      <div class="s4">
+        <div class="eq">
+          <span class="eqk">EQ-03</span>
+          \[ PMg_L = \frac{\Delta Q}{\Delta L} = \frac{\partial Q}{\partial L} \]
+          <p><strong>Productividad Marginal del Trabajo (\(PMg_L\)):</strong> Cuánto varía la producción total \(Q\) al incorporar una unidad adicional de trabajo (\(\Delta L = 1\)).</p>
+        </div>
+      </div>
+
+      <!-- Table 01 + Explanation of discrete vs continuous -->
+      <div class="s12" style="margin-top:calc(var(--u)*3)">
+        <div class="eyebrow" style="margin-bottom:calc(var(--u)*1.5)">TAB-01 · EVOLUCIÓN DE LA PRODUCCIÓN EN CORTO PLAZO (EJEMPLO PIZZERÍA, K̄ = 1 HORNO)</div>
+        <div class="tbl">
+          <table>
+            <thead>
+              <tr>
+                <th>Trabajo (L)</th>
+                <th>Capital (K̄)</th>
+                <th>Prod. Total (Q)</th>
+                <th>PMe<sub>L</sub> = Q/L</th>
+                <th>PMg<sub>L</sub> = ΔQ/ΔL</th>
+                <th>Hito / Estado Técnico</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><b>0</b></td><td>1</td><td>0</td><td>—</td><td>—</td><td>Origen: el horno solo no produce nada</td></tr>
+              <tr><td><b>1</b></td><td>1</td><td>10</td><td>10,0</td><td>10</td><td>1 empleado hace las 3 tareas (Q crece a tasa creciente)</td></tr>
+              <tr><td><b>2</b></td><td>1</td><td>30</td><td>15,0</td><td>20</td><td>División de tareas (1 cobra, 1 amasa y hornea)</td></tr>
+              <tr class="hl"><td><b>3 · PUNTO A</b></td><td>1</td><td>60</td><td>20,0</td><td><b>30 (MÁX)</b></td><td><b>Inflexión de Q · Inicia Ley Rend. Marg. Decrecientes</b></td></tr>
+              <tr class="sub-hl"><td><b>4 · PUNTO C</b></td><td>1</td><td>80</td><td><b>20,0 (MÁX)</b></td><td><b>20</b></td><td><b>PMg<sub>L</sub> = PMe<sub>L</sub> · Inicia Zona II (Zona Económica)</b></td></tr>
+              <tr><td><b>5</b></td><td>1</td><td>95</td><td>19,0</td><td>15</td><td>Zona II: Q crece a tasa decreciente (ayudantes rotan)</td></tr>
+              <tr><td><b>6</b></td><td>1</td><td>108</td><td>18,0</td><td>13</td><td>Zona II: 1 titular + 1 ayudante por cada puesto</td></tr>
+              <tr><td><b>7</b></td><td>1</td><td>112</td><td>16,0</td><td>4</td><td>Zona II: alta densidad laboral sobre el mismo horno</td></tr>
+              <tr class="hl-dark"><td><b>8 · PUNTO B</b></td><td>1</td><td><b>112 (MÁX)</b></td><td>14,0</td><td><b>0 (NULO)</b></td><td><b>Máximo Nivel de Producción · Fin de Zona II</b></td></tr>
+              <tr><td><b>9</b></td><td>1</td><td>108</td><td>12,0</td><td>−4</td><td>Zona III: Saturación física (PMg<sub>L</sub> &lt; 0, Q cae)</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small" style="margin-top:8px;color:var(--ink-muted)">
+          <strong>Nota de cátedra sobre \(\Delta L \neq 1\):</strong> En la tabla superior \(\Delta L = 1\), por lo que \(PMg_L = \Delta Q\). Si en otro ejercicio la tabla salta de \(L=2\) (\(Q=10\)) a \(L=4\) (\(Q=20\)), debe dividirse por la variación del factor: \(PMg_L = \frac{\Delta Q}{\Delta L} = \frac{20-10}{4-2} = \frac{10}{2} = 5\) pizzas por cada trabajador agregado.
+        </p>
+      </div>
+
+      <!-- Narrative of Stages & Inflection Points in 3 equal-height columns -->
+      <div class="s4 callout" data-k="TRAMO 0 → PUNTO A // ESPECIALIZACIÓN" style="margin-top:calc(var(--u)*2)">
+        <h4 class="h4">¿Por qué al principio PMg<sub>L</sub> es creciente?</h4>
+        <p class="small" style="margin:0">
+          Con \(L=1\), un solo empleado debe amasar, cuidar el horno y cobrar (\(Q=10\)). Con \(L=2\), se reparten puestos y producen \(Q=30\) (\(PMg_L=20\)). Con \(L=3\), hay especialización plena en los 3 puestos (1 amasa, 1 hornea, 1 cobra) y producen \(Q=60\) (\(PMg_L=30\)). No es que el 3.º trabajador sea "mejor": hay una <strong>mejor utilización del capital fijo (el horno)</strong>. Por eso \(Q\) crece rápido, a <strong>tasa creciente</strong> (curva convexa).
+        </p>
+      </div>
+
+      <div class="s4 callout accent" data-k="PUNTO A // LEY DE RENDIMIENTOS MARGINALES DECRECIENTES" style="margin-top:calc(var(--u)*2)">
+        <h4 class="h4">Punto de Inflexión e inicio de la LRMD</h4>
+        <p class="small" style="margin:0">
+          En el <strong>Punto A</strong> (\(L=3\), donde \(PMg_L\) alcanza su máximo de 30), la curva de Producto Total \(Q\) experimenta un <strong>punto de inflexión</strong>. A partir de allí comienza a operar la <strong>Ley de Rendimientos Marginales Decrecientes</strong>: como los 3 puestos ya están cubiertos y el horno es fijo, cada nuevo trabajador (\(L=4, 5, 6, 7\)) funciona como ayudante. La producción total <strong>sigue aumentando</strong>, pero a <strong>tasa decreciente</strong> (cada trabajador adicional aporta menos que el anterior: \(20, 15, 13, 4\)).
+        </p>
+      </div>
+
+      <div class="s4 callout" data-k="PUNTO B // SATURACIÓN DEL FACTOR FIJO" style="margin-top:calc(var(--u)*2)">
+        <h4 class="h4">Máximo Técnico (PMg<sub>L</sub> = 0) y Saturación</h4>
+        <p class="small" style="margin:0">
+          Al incorporar el trabajador \(L=8\), la producción no varía (\(Q\) permanece en 112 \(\implies PMg_L = 0\)). Esto indica que se alcanzó el <strong>Máximo Nivel de Producción</strong> posible con ese horno (<strong>Punto B</strong>). Si se agrega \(L=9\), hay demasiadas personas alrededor de un mismo horno saturado: se estorban físicamente, \(PMg_L = -4 < 0\) y la producción total cae a 108.
+        </p>
+      </div>
+
+      <!-- FIG-01: High-Precision Synchronized Dual SVG Schematic -->
+      <div class="s12" style="margin-top:calc(var(--u)*4)">
+        <div class="schematic">
+          <div class="sch-head">
+            <span>FIG-01 // ESQUEMA SINCRONIZADO DE PRODUCCIÓN DE CORTO PLAZO (Q, PMe<sub>L</sub>, PMg<sub>L</sub> Y LAS 3 ZONAS)</span>
+            <span class="o">GEOMETRÍA CANÓNICA · CÁTEDRA LÓPEZ</span>
+          </div>
+          <div class="sch-body">
+            <svg viewBox="0 0 1000 620" role="img" aria-label="Gráfico sincronizado de Producto Total, Productividad Media y Productividad Marginal con Zonas I, II y III">
+              <defs>
+                <pattern id="grid1" width="25" height="25" patternUnits="userSpaceOnUse">
+                  <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#E5E2D9" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <!-- Background technical grid -->
+              <rect x="80" y="25" width="860" height="260" fill="url(#grid1)"/>
+              <rect x="80" y="335" width="860" height="235" fill="url(#grid1)"/>
+
+              <!-- Zone II Shaded Tactical Highlight across both panels -->
+              <rect x="485" y="25" width="215" height="260" fill="#FF4F00" fill-opacity="0.08"/>
+              <rect x="485" y="335" width="215" height="235" fill="#FF4F00" fill-opacity="0.08"/>
+
+              <!-- Zone Headers at Top -->
+              <rect x="80" y="25" width="405" height="24" fill="#0D0D0D"/>
+              <text x="282" y="41" fill="#FAF9F6" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1">ZONA I · (0 &lt; L &lt; L_C) · PMe CRECIENTE</text>
+
+              <rect x="485" y="25" width="215" height="24" fill="#FF4F00"/>
+              <text x="592" y="41" fill="#0D0D0D" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1">ZONA II · ZONA ECONÓMICA (CP)</text>
+
+              <rect x="700" y="25" width="240" height="24" fill="#0D0D0D"/>
+              <text x="820" y="41" fill="#FAF9F6" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="1">ZONA III · (PMg &lt; 0) · IRRACIONAL</text>
+
+              <!-- Vertical Projection Guide Lines for A (x=350), C (x=485), B (x=700) -->
+              <!-- Line A: Inflection / Max PMg -->
+              <line x1="350" y1="49" x2="350" y2="570" stroke="#0D0D0D" stroke-width="1.5" stroke-dasharray="5,5"/>
+              <!-- Line C: Max PMe / Start of Zone II -->
+              <line x1="485" y1="25" x2="485" y2="570" stroke="#FF4F00" stroke-width="2" stroke-dasharray="6,4"/>
+              <!-- Line B: Max Q / PMg = 0 -->
+              <line x1="700" y1="25" x2="700" y2="570" stroke="#0D0D0D" stroke-width="2" stroke-dasharray="6,4"/>
+
+              <!-- ================= TOP PANEL: TOTAL PRODUCT (Q) ================= -->
+              <!-- Axes -->
+              <line x1="80" y1="285" x2="950" y2="285" stroke="#0D0D0D" stroke-width="2"/>
+              <line x1="80" y1="25" x2="80" y2="285" stroke="#0D0D0D" stroke-width="2"/>
+              <text x="70" y="40" fill="#0D0D0D" font-size="12" font-weight="700" text-anchor="end">Q (PT)</text>
+              <text x="945" y="302" fill="#0D0D0D" font-size="11" font-weight="700" text-anchor="end">TRABAJO (L)</text>
+
+              <!-- Ray from origin tangent to Q at Point C (slope = max PMe) -->
+              <line x1="80" y1="285" x2="570" y2="91" stroke="#383835" stroke-width="1.2" stroke-dasharray="3,3"/>
+
+              <!-- Total Product Curve Q(L):
+                   Origin (80,285) -> Convex up to A (350,190) -> Concave through C (485,125) -> Peak at B (700,70) -> Drops (880,130) -->
+              <path d="M 80 285 C 180 282, 275 245, 350 190 C 400 153, 445 135, 485 125 C 555 107, 630 70, 700 70 C 770 70, 835 98, 895 140"
+                    fill="none" stroke="#0D0D0D" stroke-width="4"/>
+
+              <!-- Tangent line at B (horizontal, slope = PMg = 0) -->
+              <line x1="640" y1="70" x2="760" y2="70" stroke="#FF4F00" stroke-width="2"/>
+
+              <!-- Points on Q Curve -->
+              <!-- Point A on Q -->
+              <circle cx="350" cy="190" r="6" fill="#FAF9F6" stroke="#0D0D0D" stroke-width="3"/>
+              <rect x="215" y="158" width="124" height="22" fill="#0D0D0D"/>
+              <text x="277" y="173" fill="#FAF9F6" font-size="10" font-weight="700" text-anchor="middle">A · INFLEXIÓN DE Q</text>
+
+              <!-- Point C on Q -->
+              <circle cx="485" cy="125" r="6" fill="#FF4F00" stroke="#0D0D0D" stroke-width="2.5"/>
+              <rect x="372" y="95" width="105" height="22" fill="#FF4F00"/>
+              <text x="424" y="110" fill="#0D0D0D" font-size="10" font-weight="700" text-anchor="middle">C · RAYO TANGENTE</text>
+
+              <!-- Point B on Q -->
+              <circle cx="700" cy="70" r="7" fill="#FF4F00" stroke="#0D0D0D" stroke-width="3"/>
+              <rect x="615" y="38" width="170" height="24" fill="#0D0D0D"/>
+              <text x="700" y="54" fill="#FAF9F6" font-size="10.5" font-weight="700" text-anchor="middle">B · MÁXIMO NIVEL DE Q (PMg=0)</text>
+
+              <!-- Curvature annotations -->
+              <text x="205" y="268" fill="#383835" font-size="10.5" font-weight="700">↗ CRECE A TASA CRECIENTE</text>
+              <text x="500" y="268" fill="#383835" font-size="10.5" font-weight="700">↗ CRECE A TASA DECRECIENTE</text>
+              <text x="755" y="115" fill="#FF4F00" font-size="10.5" font-weight="700">↘ Q DECRECE (SATURACIÓN)</text>
+              <text x="902" y="145" fill="#0D0D0D" font-size="13" font-weight="700">Q (PT)</text>
+
+              <!-- ================= BOTTOM PANEL: PMe_L & PMg_L ================= -->
+              <!-- Axes (Zero line at y=515 so negative PMg is visible below) -->
+              <line x1="80" y1="515" x2="950" y2="515" stroke="#0D0D0D" stroke-width="2"/>
+              <line x1="80" y1="335" x2="80" y2="575" stroke="#0D0D0D" stroke-width="2"/>
+              <text x="70" y="350" fill="#0D0D0D" font-size="11" font-weight="700" text-anchor="end">PMe / PMg</text>
+              <text x="70" y="519" fill="#0D0D0D" font-size="11" font-weight="700" text-anchor="end">0</text>
+              <text x="945" y="532" fill="#0D0D0D" font-size="11" font-weight="700" text-anchor="end">TRABAJO (L)</text>
+
+              <!-- PMe_L Curve (Black thick curve: rises from (80,515) to max at C (485,405), then falls gradually) -->
+              <path d="M 80 515 C 210 475, 375 405, 485 405 C 600 405, 750 445, 895 478"
+                    fill="none" stroke="#0D0D0D" stroke-width="3.5"/>
+              <text x="902" y="482" fill="#0D0D0D" font-size="12.5" font-weight="700">PMe_L</text>
+
+              <!-- PMg_L Curve (Safety Orange curve: rises steeply to Peak A (350,355), cuts PMe_L at its peak C (485,405), hits 0 at B (700,515), goes negative to (830,565)) -->
+              <path d="M 80 515 C 180 440, 275 355, 350 355 C 410 355, 445 382, 485 405 C 565 450, 640 485, 700 515 C 745 537, 790 555, 835 570"
+                    fill="none" stroke="#FF4F00" stroke-width="4"/>
+              <text x="845" y="568" fill="#FF4F00" font-size="12.5" font-weight="700">PMg_L</text>
+
+              <!-- Point A on PMg_L -->
+              <circle cx="350" cy="355" r="6" fill="#FF4F00" stroke="#0D0D0D" stroke-width="2.5"/>
+              <rect x="175" y="343" width="162" height="22" fill="#0D0D0D"/>
+              <text x="256" y="358" fill="#FAF9F6" font-size="10" font-weight="700" text-anchor="middle">A · MÁX PMg (INICIA LRMD)</text>
+
+              <!-- Point C Intersection (PMg_L = PMe_L = Max PMe_L) -->
+              <circle cx="485" cy="405" r="7" fill="#FF4F00" stroke="#0D0D0D" stroke-width="3"/>
+              <rect x="498" y="382" width="175" height="24" fill="#FF4F00"/>
+              <text x="585" y="398" fill="#0D0D0D" font-size="10.5" font-weight="700" text-anchor="middle">C · MÁX PMe (PMg = PMe)</text>
+
+              <!-- Point B on PMg_L (PMg_L = 0) -->
+              <circle cx="700" cy="515" r="6" fill="#FAF9F6" stroke="#0D0D0D" stroke-width="3"/>
+              <rect x="710" y="492" width="110" height="20" fill="#0D0D0D"/>
+              <text x="765" y="506" fill="#FAF9F6" font-size="10" font-weight="700" text-anchor="middle">B · PMg_L = 0</text>
+
+              <!-- LRMD Bracket Arrow from x=350 rightwards -->
+              <line x1="350" y1="595" x2="900" y2="595" stroke="#FF4F00" stroke-width="2.5"/>
+              <polygon points="900,595 890,590 890,600" fill="#FF4F00"/>
+              <circle cx="350" cy="595" r="4" fill="#FF4F00"/>
+              <text x="615" y="612" fill="#0D0D0D" font-size="11" font-weight="700" text-anchor="middle" letter-spacing="0.8">RIGE LA LEY DE RENDIMIENTOS MARGINALES DECRECIENTES (DESDE PUNTO A EN ADELANTE)</text>
+            </svg>
+          </div>
+          <div class="sch-foot">
+            <span>REGLA DE TRACCIÓN MARGINAL: SI PMg<sub>L</sub> &gt; PMe<sub>L</sub> ⇒ PMe<sub>L</sub> SUBE · SI PMg<sub>L</sub> &lt; PMe<sub>L</sub> ⇒ PMe<sub>L</sub> BAJA</span>
+            <span>ÓPTIMO DE CONTRATACIÓN: SIEMPRE EN ZONA II [L<sub>C</sub> ; L<sub>B</sub>]</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pedagogical Analogy: Exam Grades + The 3 Production Zones -->
+      <div class="s6" style="margin-top:calc(var(--u)*3);display:flex">
+        <div class="callout" data-k="INTUICIÓN DE CÁTEDRA // LAS NOTAS DEL CURSO" style="width:100%">
+          <h3 class="h3">¿Por qué PMg<sub>L</sub> corta a PMe<sub>L</sub> en su punto máximo?</h3>
+          <p class="small" style="margin-top:10px">
+            Para explicar por qué la curva roja (\(PMg_L\)) tracciona a la curva verde/negra (\(PMe_L\)), el profesor utiliza el ejemplo de un curso de <strong>10 alumnos</strong> cuyas notas suman 70 puntos, dando un <strong>promedio (nota media) de 7,00</strong>:
+          </p>
+          <ul class="small" style="margin:10px 0 0;padding-left:18px;display:grid;gap:6px">
+            <li><strong>Ingresa el alumno 11 con un 9 (Nota Marginal = 9 &gt; Promedio 7,00):</strong> La suma pasa a 79 sobre 11 alumnos \(\implies\) el promedio <strong>sube a 7,18</strong>.</li>
+            <li><strong>Ingresa el alumno 12 con un 8 (Nota Marginal = 8 &gt; Promedio 7,18):</strong>Aunque 8 es menor que el 9 anterior (la nota marginal ya está bajando, como entre el punto A y el C), como <strong>8 sigue estando por encima del promedio (7,18)</strong>, la suma pasa a 87 sobre 12 \(\implies\) el promedio <strong>sigue subiendo a 7,25</strong>.</li>
+            <li><strong>Ingresa el alumno 13 con un 4 (Nota Marginal = 4 &lt; Promedio 7,25):</strong> Como lo marginal está por debajo de lo medio, tracciona al promedio <strong>hacia abajo</strong>.</li>
+          </ul>
+          <p class="small" style="margin:10px 0 0;font-weight:700">
+            Conclusión: Mientras \(PMg_L > PMe_L\) (aunque \(PMg_L\) ya esté cayendo entre A y C), la \(PMe_L\) sigue subiendo. Recién cuando \(PMg_L < PMe_L\), la \(PMe_L\) empieza a caer. Por ende, se cruzan exactamente en el máximo de \(PMe_L\) (Punto C).
+          </p>
+        </div>
+      </div>
+
+      <div class="s6" style="margin-top:calc(var(--u)*3);display:flex">
+        <div class="callout ink" data-k="CLASIFICACIÓN // LAS 3 ZONAS DE PRODUCCIÓN" style="width:100%">
+          <h3 class="h3">¿Dónde se ubica la cantidad óptima de empleados?</h3>
+          <ol class="list" style="margin-top:12px;border-color:#333">
+            <li style="border-color:#333"><span class="k"><span>ZONA I</span></span><div><h4 style="color:var(--paper)">Desde el origen (L = 0) hasta el Punto C (Máx PMe<sub>L</sub>)</h4><p style="color:#D8D6CF">El factor fijo capital está subutilizado. Cada trabajador adicional eleva el promedio general (\(PMe_L\) creciente). A la empresa no le conviene detenerse aquí: aumentar \(L\) mejora la eficiencia media.</p></div></li>
+            <li style="border-color:#333"><span class="k"><span>ZONA II</span></span><div><h4 style="color:var(--signal)">Desde el Punto C (Máx PMe<sub>L</sub>) hasta el Punto B (PMg<sub>L</sub> = 0)</h4><p style="color:#D8D6CF">Denominada <strong>Zona Económica de Producción</strong>. Ambos factores tienen productividades marginales positivas pero decrecientes. <strong>Aquí adentro se encontrará siempre la cantidad óptima de trabajo a contratar</strong> (para hallar el punto exacto dentro de la Zona II se requiere sumar la función de costos y la demanda del mercado).</p></div></li>
+            <li style="border-color:#333"><span class="k"><span>ZONA III</span></span><div><h4 style="color:var(--paper)">Desde el Punto B (PMg<sub>L</sub> = 0) en adelante</h4><p style="color:#D8D6CF">Zona técnicamente irracional: \(PMg_L < 0\). Contratar un empleado adicional cuesta salario y además reduce la producción total porque satura el horno fijo.</p></div></li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- RESOLVED NUMERICAL EXERCISE FROM VIDEO 2 + INTERACTIVE SIMULATOR SIM-01 -->
+      <div class="s12" style="margin-top:calc(var(--u)*5)">
+        <div class="g12 shead" style="margin-bottom:calc(var(--u)*3)">
+          <div class="s3"><span class="code b">EJERCICIO RESUELTO · CP</span></div>
+          <div class="s6"><span class="eyebrow">Resolución analítica por derivadas del Video 2 · Min 30:40 a 41:20</span></div>
+          <div class="s3 right"><span class="code">K̄ = 100</span></div>
+        </div>
+
+        <div class="g12">
+          <div class="s5">
+            <h3 class="h3">Planteo funcional de la cátedra</h3>
+            <p class="small" style="margin-top:8px">
+              Dada la función de producción bivariada con capital fijo \(\bar{K} = 100\):
+            </p>
+            <div class="eq" style="margin-top:8px">
+              <span class="eqk">PASO 1 · Q(L)</span>
+              \[ Q = -\frac{2}{3}L^3 + \frac{1}{2}K\,L^2 \xrightarrow{\bar{K}=100} Q(L) = -\frac{2}{3}L^3 + 50L^2 \]
+              <p>Al reemplazar \(\bar{K}=100\), la producción depende únicamente del factor variable \(L\).</p>
+            </div>
+            <div class="eq" style="margin-top:8px">
+              <span class="eqk">PASO 2 · PMe y PMg</span>
+              \[ PMe_L = \frac{Q}{L} = -\frac{2}{3}L^2 + 50L \]
+              \[ PMg_L = \frac{dQ}{dL} = -2L^2 + 100L \]
+              <p>Ambas funciones son cuadráticas con coeficiente principal negativo (parábolas invertidas).</p>
+            </div>
+          </div>
+
+          <div class="s7">
+            <div class="eyebrow" style="margin-bottom:8px">CÁLCULO DE LOS 3 PUNTOS CRÍTICOS (A, C Y B)</div>
+            <ol class="list">
+              <li>
+                <span class="k"><span>PUNTO B</span></span>
+                <div>
+                  <h4>1. Máximo Nivel de Producción Total (\(PMg_L = 0\))</h4>
+                  <p>
+                    Se iguala la productividad marginal a cero y se extrae factor común \(L\):
+                    \[ -2L^2 + 100L = 0 \implies L\,(-2L + 100) = 0 \implies -2L + 100 = 0 \implies \mathbf{L_B = 50\text{ trabajadores}} \]
+                    Reemplazando \(L=50\) en \(Q(L)\): \(Q_{\max} = -\frac{2}{3}(50)^3 + 50(50)^2 = \mathbf{41.666,67\text{ pizzas}}\).
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span class="k"><span>PUNTO C</span></span>
+                <div>
+                  <h4>2. Máxima Productividad Media e Inicio de la Zona Económica (\(\frac{dPMe_L}{dL} = 0\) o \(PMg_L = PMe_L\))</h4>
+                  <p>
+                    Para hallar el máximo de \(PMe_L\) de la forma más directa, se deriva \(PMe_L\) respecto de \(L\) y se iguala a cero:
+                    \[ \frac{d(PMe_L)}{dL} = -\frac{4}{3}L + 50 = 0 \implies L_C = \frac{50 \cdot 3}{4} = \mathbf{37,5\text{ trabajadores}} \]
+                    Reemplazando \(L=37,5\): \(PMe_{L,\max} = \mathbf{937,5\text{ pizzas/trab.}}\) y \(Q_C = \mathbf{35.156,25\text{ pizzas}}\).<br>
+                    <em>La Zona Económica de Producción (Zona II) abarca desde \(L = 37,5\) hasta \(L = 50\).</em>
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span class="k"><span>PUNTO A</span></span>
+                <div>
+                  <h4>3. Máxima Productividad Marginal, Punto de Inflexión e Inicio de la LRMD (\(\frac{dPMg_L}{dL} = 0\))</h4>
+                  <p>
+                    Se deriva la función de productividad marginal respecto de \(L\) y se iguala a cero:
+                    \[ \frac{d(PMg_L)}{dL} = -4L + 100 = 0 \implies \mathbf{L_A = 25\text{ trabajadores}} \]
+                    Reemplazando \(L=25\): \(PMg_{L,\max} = \mathbf{1.250\text{ pizzas}}\) y \(Q_A = \mathbf{20.833,33\text{ pizzas}}\). A partir del trabajador 25 comienza la Ley de Rendimientos Marginales Decrecientes.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <!-- INTERACTIVE SIMULATOR SIM-01 -->
+          <div class="s12" style="margin-top:calc(var(--u)*3)">
+            <div class="sim" id="sim01">
+              <div class="top">
+                <span class="code">SIM-01 · LABORATORIO INTERACTIVO DE CORTO PLAZO · Q(L) = −⅔·L³ + ½·K̄·L²</span>
+                <span class="code" id="sim1Badge" style="background:var(--signal);color:var(--ink);padding:2px 8px">ZONA II · ZONA ECONÓMICA</span>
+              </div>
+              <div class="ctrl">
+                <div>
+                  <label class="eyebrow" for="s1L">Cantidad de Trabajo contratado (\(L\))</label>
+                  <div class="range">
+                    <input type="range" id="s1L" min="0" max="60" step="0.5" value="37.5">
+                    <output id="s1LOut" for="s1L">37,5</output>
+                  </div>
+                </div>
+                <div>
+                  <label class="eyebrow" for="s1K">Dotación de Capital Fijo (\(\bar{K}\))</label>
+                  <div class="range">
+                    <input type="range" id="s1K" min="40" max="160" step="10" value="100">
+                    <output id="s1KOut" for="s1K">100</output>
+                  </div>
+                </div>
+                <div>
+                  <span class="eyebrow">Saltar a Hitos Críticos de Cátedra</span>
+                  <div class="seg" style="margin-top:10px">
+                    <button type="button" id="btn1A">Punto A (Inflexión)</button>
+                    <button type="button" id="btn1C" aria-pressed="true">Punto C (Máx PMe)</button>
+                    <button type="button" id="btn1B">Punto B (Máx Q)</button>
+                  </div>
+                </div>
+              </div>
+              <div class="out">
+                <div>
+                  <div class="eyebrow">Producto Total (Q)</div>
+                  <div class="v num" id="s1Q">35.156</div>
+                  <div class="small" style="margin-top:4px" id="s1QMaxRef">Máx Técnico: 41.667 (en L=50)</div>
+                </div>
+                <div>
+                  <div class="eyebrow">Prod. Media (PMe<sub>L</sub>)</div>
+                  <div class="v num" id="s1PMe">937,5</div>
+                  <div class="small" style="margin-top:4px" id="s1PMeRef">Máx PMe en L = 37,5</div>
+                </div>
+                <div>
+                  <div class="eyebrow">Prod. Marginal (PMg<sub>L</sub>)</div>
+                  <div class="v o num" id="s1PMg">937,5</div>
+                  <div class="small" style="margin-top:4px" id="s1PMgRef">Máx PMg en L = 25,0</div>
+                </div>
+                <div>
+                  <div class="eyebrow">Diagnóstico Operativo</div>
+                  <div class="v" id="s1Zone" style="font-size:clamp(22px,14cqi,36px)">ZONA II</div>
+                  <div class="small" style="margin-top:4px" id="s1Lrmd">LRMD: ACTIVA (L ≥ 25)</div>
+                </div>
+              </div>
+              <div class="note" id="s1Narrative">
+                EN L = 37,5 (PUNTO C): La Productividad Marginal iguala exactamente a la Productividad Media (937,5 = 937,5). Aquí comienza la Zona Económica de Producción (Zona II).
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 03 · FUNCIÓN DE PRODUCCIÓN DE LARGO PLAZO (ISOCUANTAS E ISOCOSTOS)
+     ===================================================================== -->
+<section id="s03">
+  <div class="wrap">
+    <div class="g12 shead">
+      <div class="s3"><span class="code o">SEC-03</span></div>
+      <div class="s6"><span class="eyebrow">Producción con dos insumos variables · Isocuantas, RMST e Isocostos</span></div>
+      <div class="s3 right"><span class="code">VID · ADBuWgoNOuc [I]</span></div>
+    </div>
+
+    <div class="g12">
+      <h2 class="h2 s9">Función de Producción de Largo Plazo</h2>
+      <div class="s3 right" style="align-self:end"><span class="tag o">PILAR 02 // PRODUCCIÓN LP</span></div>
+
+      <p class="body s8">
+        Cuando todos los insumos del proceso productivo son variables —suponiendo Capital (\(K\), medido siempre en el eje de ordenadas) y Trabajo (\(L\), medido en el eje de abscisas)— nos encontramos en una situación de <strong>Largo Plazo</strong>: \(Q = f(K, L)\). El instrumental analítico guarda una simetría formal directa con la Teoría del Consumidor: las <strong>Curvas Isocuantas</strong> cumplen el rol de las curvas de indiferencia y la <strong>Recta de Isocosto</strong> equivale a la recta presupuestaria.
+      </p>
+      <div class="s4"></div>
+
+      <!-- ISOQUANTS & 4 PROPERTIES -->
+      <div class="s6" style="margin-top:calc(var(--u)*2)">
+        <div class="callout ink" data-k="CONCEPTO CENTRAL // CURVA ISOCUANTA">
+          <h3 class="h3">¿Qué muestra una Isocuanta?</h3>
+          <p class="small" style="margin-top:10px;color:#E5E2D9">
+            Una <strong>Isocuanta</strong> agrupa todas las infinitas combinaciones de Capital (\(K\)) y Trabajo (\(L\)) que son técnicamente eficientes y permiten obtener exactamente un <strong>mismo nivel de producción (\(\bar{Q}\))</strong>. El mapa de isocuantas es infinito y continuo.
+          </p>
+        </div>
+
+        <ol class="list" style="margin-top:calc(var(--u)*2)">
+          <li>
+            <span class="k"><span>PROP-01</span></span>
+            <div>
+              <h4>Tienen pendiente negativa en toda la zona eficiente</h4>
+              <p>Si una isocuanta tuviera un tramo con pendiente positiva, significaría que para una misma cantidad de capital \(K_0\) se lograría el mismo producto (\(\bar{Q}=100\)) tanto con \(L_0\) como con \(L_1 > L_0\). Ninguna empresa racional contrataría más insumos pagando mayor costo para obtener exactamente la misma producción.</p>
+            </div>
+          </li>
+          <li>
+            <span class="k"><span>PROP-02</span></span>
+            <div>
+              <h4>No se cortan (no pueden intersecarse)</h4>
+              <p>Si la isocuanta de \(Q=100\) y la de \(Q=200\) se cortaran en un punto \((K_0, L_0)\), esa misma dotación de máquinas y empleados tendría como producción máxima simultáneamente 100 y 200 unidades, lo cual es una contradicción lógica y técnica.</p>
+            </div>
+          </li>
+          <li>
+            <span class="k"><span>PROP-03</span></span>
+            <div>
+              <h4>Son convexas al origen</h4>
+              <p>Tienen "panza" hacia el origen de coordenadas (nunca cóncavas) porque la <strong>Relación Marginal de Sustitución Técnica (\(RMST_{K,L}\)) es decreciente</strong> a medida que reemplazamos capital por trabajo.</p>
+            </div>
+          </li>
+          <li>
+            <span class="k"><span>PROP-04</span></span>
+            <div>
+              <h4>Más alejadas del origen \(\implies\) Mayor producción</h4>
+              <p>Cualquier combinación ubicada en una isocuanta desplazada hacia arriba y a la derecha contiene mayor dotación de factores y genera un nivel de producto mayor (\(Q_3 = 250 > Q_2 = 200 > Q_1 = 100\)).</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+
+      <!-- RMST DEFINITION, TABLE & ALGEBRAIC DERIVATION -->
+      <div class="s6" style="margin-top:calc(var(--u)*2);display:grid;gap:calc(var(--u)*2.5);align-content:start;min-width:0">
+        <div class="callout accent" data-k="TASA DE CAMBIO TÉCNICO // RMST DE CAPITAL POR TRABAJO">
+          <h3 class="h3">Relación Marginal de Sustitución Técnica (RMST<sub>K,L</sub>)</h3>
+          <p class="small" style="margin-top:8px">
+            Mide <strong>a cuántas unidades de Capital (\(K\)) está dispuesta a renunciar la empresa para incorporar una unidad adicional de Trabajo (\(+1\,L\))</strong>, manteniendo inalterado el nivel de producción (\(\Delta Q = 0\)). Geométricamente, es el valor absoluto de la <strong>pendiente de la recta tangente a la isocuanta</strong> en cada punto.
+          </p>
+          <div class="eq" style="margin-top:12px">
+            <span class="eqk">EQ-04 · RMST</span>
+            \[ RMST_{K,L} = -\frac{\Delta K}{\Delta L}\Bigg|_{Q=\bar{Q}} = \left|\frac{dK}{dL}\right| = \frac{PMg_L}{PMg_K} \]
+            <p><strong>Deducción de cátedra:</strong> Al movernos de un punto A a un punto B sobre la misma isocuanta, la producción que se pierde por quitar capital (\(-\Delta K \cdot PMg_K\)) debe ser exactamente igual a la producción que se gana por agregar trabajo (\(\Delta L \cdot PMg_L\)). Pasando \(\Delta L\) y \(PMg_K\) dividiendo, se obtiene que \(\left|\frac{\Delta K}{\Delta L}\right| = \frac{PMg_L}{PMg_K}\). <em>(Notar que en el cociente de productividades marginales los subíndices quedan invertidos: \(L\) arriba y \(K\) abajo).</em></p>
+          </div>
+        </div>
+
+        <div style="min-width:0">
+          <div class="eyebrow" style="margin-bottom:8px">TAB-02 · RMST DECRECIENTE A LO LARGO DE UNA ISOCUANTA (DATOS DEL VIDEO)</div>
+          <div class="tbl">
+            <table style="min-width:100%">
+              <thead>
+                <tr>
+                  <th>Tramo</th>
+                  <th>K</th>
+                  <th>L</th>
+                  <th>ΔK</th>
+                  <th>ΔL</th>
+                  <th>RMST<sub>K,L</sub> = |ΔK/ΔL|</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><b>Punto B</b></td><td>16</td><td>1</td><td>—</td><td>—</td><td>Dotación inicial (16 máq., 1 emp.)</td></tr>
+                <tr class="hl"><td><b>B → C</b></td><td>10</td><td>2</td><td>−6</td><td>+1</td><td><b>6</b> (cede 6 máq. por +1 emp.)</td></tr>
+                <tr><td><b>C → D</b></td><td>6</td><td>3</td><td>−4</td><td>+1</td><td><b>4</b> (cede 4 máq. por +1 emp.)</td></tr>
+                <tr><td><b>D → E</b></td><td>4</td><td>4</td><td>−2</td><td>+1</td><td><b>2</b> (cede 2 máq. por +1 emp.)</td></tr>
+                <tr><td><b>E → F</b></td><td>3</td><td>5</td><td>−1</td><td>+1</td><td><b>1</b> (difícil sustituir K restante)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="small" style="margin-top:8px;color:var(--ink-muted)">
+            <strong>¿Por qué la \(RMST_{K,L}\) es decreciente?</strong> En el punto B tenemos 16 máquinas y 1 solo empleado, por lo que fácilmente cedemos 6 máquinas a cambio de un 2.º trabajador. Pero a medida que descendemos por la curva cada vez nos quedan menos máquinas y más empleados: hay tareas donde la maquinaria es difícil de suplir con personas, por lo que la pendiente se aplana y cedemos cada vez menos capital por trabajador adicional.
+          </p>
+        </div>
+      </div>
+
+      <!-- FIG-02: 4 SPECIAL ISOQUANT SCHEMATICS -->
+      <div class="s12" style="margin-top:calc(var(--u)*4)">
+        <div class="schematic">
+          <div class="sch-head">
+            <span>FIG-02 // CASOS PARTICULARES DE ISOCUANTAS E INTENSIDAD PRODUCTIVA DE LOS FACTORES</span>
+            <span class="o">4 CONFIGURACIONES TECNOLÓGICAS</span>
+          </div>
+          <div class="sch-body">
+            <svg viewBox="0 0 1000 310" role="img" aria-label="Cuatro gráficos comparativos: Sustitutos Perfectos, Complementarios Perfectos, Proceso Intensivo en Trabajo e Intensivo en Capital">
+              <!-- PANEL 1: PERFECT SUBSTITUTES -->
+              <g transform="translate(15, 15)">
+                <rect x="0" y="0" width="225" height="275" fill="#FAF9F6" stroke="#0D0D0D" stroke-width="1.5"/>
+                <rect x="0" y="0" width="225" height="24" fill="#0D0D0D"/>
+                <text x="112" y="16" fill="#FAF9F6" font-size="10" font-weight="700" text-anchor="middle">1 · SUSTITUTOS PERFECTOS</text>
+                <!-- Axes -->
+                <line x1="35" y1="215" x2="205" y2="215" stroke="#0D0D0D" stroke-width="2"/>
+                <line x1="35" y1="40" x2="35" y2="215" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="26" y="50" font-size="10" font-weight="700" text-anchor="end">K</text>
+                <text x="205" y="230" font-size="10" font-weight="700" text-anchor="end">L</text>
+                <!-- Straight Isoquants -->
+                <line x1="35" y1="155" x2="115" y2="215" stroke="#0D0D0D" stroke-width="2.5"/>
+                <line x1="35" y1="110" x2="175" y2="215" stroke="#FF4F00" stroke-width="3"/>
+                <text x="120" y="205" font-size="9" font-weight="700">Q=10</text>
+                <text x="155" y="165" fill="#FF4F00" font-size="9.5" font-weight="700">Q=20</text>
+                <!-- Labels -->
+                <text x="26" y="158" font-size="9" text-anchor="end">1</text>
+                <text x="26" y="113" font-size="9" text-anchor="end">2</text>
+                <text x="115" y="228" font-size="9" text-anchor="middle">2</text>
+                <text x="175" y="228" font-size="9" text-anchor="middle">4</text>
+                <text x="112" y="250" font-size="9.5" font-weight="700" text-anchor="middle">RMST = CONSTANTE (1/2)</text>
+                <text x="112" y="264" fill="#383835" font-size="8.5" text-anchor="middle">1 máquina = 2 trabajadores (Rectas)</text>
+              </g>
+
+              <!-- PANEL 2: PERFECT COMPLEMENTS (LEONTIEF) -->
+              <g transform="translate(260, 15)">
+                <rect x="0" y="0" width="225" height="275" fill="#FAF9F6" stroke="#0D0D0D" stroke-width="1.5"/>
+                <rect x="0" y="0" width="225" height="24" fill="#0D0D0D"/>
+                <text x="112" y="16" fill="#FAF9F6" font-size="10" font-weight="700" text-anchor="middle">2 · COMPLEMENTARIOS PERFECTOS</text>
+                <!-- Axes -->
+                <line x1="35" y1="215" x2="205" y2="215" stroke="#0D0D0D" stroke-width="2"/>
+                <line x1="35" y1="40" x2="35" y2="215" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="26" y="50" font-size="10" font-weight="700" text-anchor="end">K</text>
+                <text x="205" y="230" font-size="10" font-weight="700" text-anchor="end">L</text>
+                <!-- Ray from origin -->
+                <line x1="35" y1="215" x2="180" y2="70" stroke="#383835" stroke-width="1" stroke-dasharray="3,3"/>
+                <!-- L-shaped Isoquants -->
+                <polyline points="75,55 75,175 195,175" fill="none" stroke="#0D0D0D" stroke-width="2.5"/>
+                <polyline points="115,55 115,135 195,135" fill="none" stroke="#FF4F00" stroke-width="3"/>
+                <!-- Points A and B on Q=10 -->
+                <circle cx="75" cy="85" r="4.5" fill="#FF4F00" stroke="#0D0D0D" stroke-width="1.5"/>
+                <text x="83" y="88" font-size="9" font-weight="700">A (RMST=∞)</text>
+                <circle cx="155" cy="175" r="4.5" fill="#FF4F00" stroke="#0D0D0D" stroke-width="1.5"/>
+                <text x="155" y="192" font-size="9" font-weight="700" text-anchor="middle">B (RMST=0)</text>
+                <text x="112" y="250" font-size="9.5" font-weight="700" text-anchor="middle">ISOCUANTAS EN "L" (PROPORCIÓN FIJA)</text>
+                <text x="112" y="264" fill="#383835" font-size="8.5" text-anchor="middle">Ej: 1 máquina de coser + 1 operario</text>
+              </g>
+
+              <!-- PANEL 3: STEEP ISOQUANTS (L-DOMINANT) -->
+              <g transform="translate(505, 15)">
+                <rect x="0" y="0" width="225" height="275" fill="#FAF9F6" stroke="#0D0D0D" stroke-width="1.5"/>
+                <rect x="0" y="0" width="225" height="24" fill="#0D0D0D"/>
+                <text x="112" y="16" fill="#FAF9F6" font-size="10" font-weight="700" text-anchor="middle">3 · ISOCUANTAS MUY VERTICALES</text>
+                <!-- Axes -->
+                <line x1="35" y1="215" x2="205" y2="215" stroke="#0D0D0D" stroke-width="2"/>
+                <line x1="35" y1="40" x2="35" y2="215" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="26" y="50" font-size="10" font-weight="700" text-anchor="end">K</text>
+                <text x="205" y="230" font-size="10" font-weight="700" text-anchor="end">L</text>
+                <!-- Steep curves -->
+                <path d="M 55 50 C 60 135, 72 185, 115 205" fill="none" stroke="#0D0D0D" stroke-width="2.5"/>
+                <path d="M 90 50 C 95 135, 108 185, 155 205" fill="none" stroke="#FF4F00" stroke-width="3"/>
+                <!-- Delta K / Delta L triangle -->
+                <line x1="60" y1="80" x2="60" y2="160" stroke="#FF4F00" stroke-width="2"/>
+                <line x1="60" y1="160" x2="78" y2="160" stroke="#FF4F00" stroke-width="2"/>
+                <text x="125" y="115" font-size="9" font-weight="700">ΔK Grande</text>
+                <text x="125" y="128" font-size="9" font-weight="700">por ΔL=1</text>
+                <text x="112" y="250" font-size="9.5" font-weight="700" text-anchor="middle">ALTA PENDIENTE · ALTA RMST_K,L</text>
+                <text x="112" y="264" fill="#383835" font-size="8.5" text-anchor="middle">Factor Trabajo (L) mucho más productivo</text>
+              </g>
+
+              <!-- PANEL 4: FLAT ISOQUANTS (K-DOMINANT) -->
+              <g transform="translate(750, 15)">
+                <rect x="0" y="0" width="235" height="275" fill="#FAF9F6" stroke="#0D0D0D" stroke-width="1.5"/>
+                <rect x="0" y="0" width="235" height="24" fill="#0D0D0D"/>
+                <text x="117" y="16" fill="#FAF9F6" font-size="10" font-weight="700" text-anchor="middle">4 · ISOCUANTAS MUY HORIZONTALES</text>
+                <!-- Axes -->
+                <line x1="35" y1="215" x2="215" y2="215" stroke="#0D0D0D" stroke-width="2"/>
+                <line x1="35" y1="40" x2="35" y2="215" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="26" y="50" font-size="10" font-weight="700" text-anchor="end">K</text>
+                <text x="215" y="230" font-size="10" font-weight="700" text-anchor="end">L</text>
+                <!-- Flat curves -->
+                <path d="M 45 140 C 70 175, 130 185, 205 190" fill="none" stroke="#0D0D0D" stroke-width="2.5"/>
+                <path d="M 45 95 C 70 130, 130 140, 205 145" fill="none" stroke="#FF4F00" stroke-width="3"/>
+                <!-- Delta K / Delta L triangle -->
+                <line x1="68" y1="118" x2="68" y2="135" stroke="#FF4F00" stroke-width="2"/>
+                <line x1="68" y1="135" x2="155" y2="135" stroke="#FF4F00" stroke-width="2"/>
+                <text x="115" y="85" font-size="9" font-weight="700">Cede muy poco K</text>
+                <text x="115" y="98" font-size="9" font-weight="700">por mucho ΔL</text>
+                <text x="117" y="250" font-size="9.5" font-weight="700" text-anchor="middle">BAJA PENDIENTE · BAJA RMST_K,L</text>
+                <text x="117" y="264" fill="#383835" font-size="8.5" text-anchor="middle">Factor Capital (K) mucho más productivo</text>
+              </g>
+            </svg>
+          </div>
+          <div class="sch-foot">
+            <span>ADVERTENCIA DE CÁTEDRA EN SUSTITUTOS PERFECTOS: SI SE INVIERTEN LOS EJES (L EN ORDENADAS Y K EN ABSCISAS), LA RMST PASA A LEERSE RMST<sub>L,K</sub> = 2</span>
+            <span>DIAGNÓSTICO VISUAL DIRECTO DE LA TECNOLOGÍA</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ISOCOST LINE & ROTATIONS -->
+      <div class="s12" style="margin-top:calc(var(--u)*5)">
+        <div class="g12 shead" style="margin-bottom:calc(var(--u)*3)">
+          <div class="s3"><span class="code b">RECTA DE ISOCOSTO</span></div>
+          <div class="s6"><span class="eyebrow">Restricción presupuestaria de la empresa · Precios de los factores (w, r)</span></div>
+          <div class="s3 right"><span class="code">CT = r·K + w·L</span></div>
+        </div>
+
+        <div class="g12">
+          <div class="s5">
+            <h3 class="h3">Ecuación y Geometría de la Isocosto</h3>
+            <p class="small" style="margin-top:8px">
+              La <strong>Recta de Isocosto</strong> agrupa todas las combinaciones de Capital (\(K\)) y Trabajo (\(L\)) cuya adquisición representa exactamente el <strong>mismo Costo Total (\(CT\))</strong> para la empresa. Combinaciones a la izquierda implican gastar menos dinero; combinaciones a la derecha implican gastar más.
+            </p>
+            <div class="eq" style="margin-top:12px">
+              <span class="eqk">EQ-05 · ISOCOSTO</span>
+              \[ CT = r \cdot K + w \cdot L \implies K = \underbrace{\frac{CT}{r}}_{\substack{\text{Ordenada}\\\text{al origen}}} - \underbrace{\frac{w}{r}}_{\text{Pendiente}} \cdot L \]
+              <p><strong>Abscisa al origen (\(K=0\)):</strong> \(L_{\max} = \frac{CT}{w}\) (máximo trabajo comprable si se destina todo el dinero a contratar empleados).<br>
+              <strong>Ordenada al origen (\(L=0\)):</strong> \(K_{\max} = \frac{CT}{r}\) (máximo capital comprable si se destina todo el dinero a máquinas).</p>
+            </div>
+            <dl class="defs" style="margin-top:12px">
+              <dt>w</dt><dd><strong>Salario:</strong> Precio unitario del factor Trabajo (\(L\)).</dd>
+              <dt>r</dt><dd><strong>Tasa de interés:</strong> Precio o costo de uso unitario del factor Capital (\(K\)).</dd>
+              <dt>w / r</dt><dd><strong>Pendiente de la Isocosto:</strong> Precio relativo de los factores en el mercado.</dd>
+            </dl>
+            <div class="callout" data-k="EJEMPLO NUMÉRICO DEL VIDEO" style="margin-top:12px">
+              <p class="small" style="margin:0">
+                Si la empresa dispone de \(CT = \$100\), con salario \(w = \$2\) e interés \(r = \$4\):<br>
+                \(100 = 4K + 2L \implies \mathbf{K = 25 - \frac{1}{2}L}\).<br>
+                Ordenada al origen: \(\frac{100}{4} = 25\text{ máquinas}\). Abscisa al origen: \(\frac{100}{2} = 50\text{ trabajadores}\). Pendiente: \(\frac{w}{r} = \frac{2}{4} = \frac{1}{2}\).
+              </p>
+            </div>
+          </div>
+
+          <div class="s7">
+            <div class="schematic">
+              <div class="sch-head">
+                <span>FIG-03 // MOVIMIENTOS Y ROTACIONES DE LA RECTA DE ISOCOSTO</span>
+                <span class="o">ESTÁTICA COMPARATIVA (ΔCT, Δw, Δr)</span>
+              </div>
+              <div class="sch-body">
+                <svg viewBox="0 0 680 285" role="img" aria-label="Tres gráficos de movimientos de la recta de Isocosto por cambios en CT, w y r">
+                  <!-- SUB-PANEL A: CHANGE IN CT -->
+                  <g transform="translate(10, 10)">
+                    <rect x="0" y="0" width="208" height="260" fill="#FAF9F6" stroke="#0D0D0D" stroke-width="1.5"/>
+                    <rect x="0" y="0" width="208" height="22" fill="#0D0D0D"/>
+                    <text x="104" y="15" fill="#FAF9F6" font-size="9.5" font-weight="700" text-anchor="middle">A · VARIACIÓN DEL COSTO (ΔCT)</text>
+                    <line x1="30" y1="195" x2="195" y2="195" stroke="#0D0D0D" stroke-width="2"/>
+                    <line x1="30" y1="35" x2="30" y2="195" stroke="#0D0D0D" stroke-width="2"/>
+                    <text x="22" y="45" font-size="9.5" font-weight="700" text-anchor="end">K</text>
+                    <text x="195" y="208" font-size="9.5" font-weight="700" text-anchor="end">L</text>
+                    <!-- Parallel lines -->
+                    <line x1="30" y1="145" x2="105" y2="195" stroke="#383835" stroke-width="1.8" stroke-dasharray="4,3"/>
+                    <line x1="30" y1="110" x2="145" y2="195" stroke="#0D0D0D" stroke-width="2.5"/>
+                    <line x1="30" y1="65" x2="188" y2="195" stroke="#FF4F00" stroke-width="3"/>
+                    <text x="150" y="125" fill="#FF4F00" font-size="9" font-weight="700">↑ CT₂ &gt; CT₁</text>
+                    <text x="45" y="182" fill="#383835" font-size="8.5">↓ CT₃</text>
+                    <text x="104" y="232" font-size="9" font-weight="700" text-anchor="middle">TRASLACIÓN PARALELA</text>
+                    <text x="104" y="246" fill="#383835" font-size="8.2" text-anchor="middle">w y r fijos ⇒ misma pendiente w/r</text>
+                  </g>
+
+                  <!-- SUB-PANEL B: CHANGE IN WAGE (w) -->
+                  <g transform="translate(235, 10)">
+                    <rect x="0" y="0" width="208" height="260" fill="#FAF9F6" stroke="#0D0D0D" stroke-width="1.5"/>
+                    <rect x="0" y="0" width="208" height="22" fill="#0D0D0D"/>
+                    <text x="104" y="15" fill="#FAF9F6" font-size="9.5" font-weight="700" text-anchor="middle">B · VARIACIÓN DEL SALARIO (Δw)</text>
+                    <line x1="30" y1="195" x2="195" y2="195" stroke="#0D0D0D" stroke-width="2"/>
+                    <line x1="30" y1="35" x2="30" y2="195" stroke="#0D0D0D" stroke-width="2"/>
+                    <text x="22" y="45" font-size="9.5" font-weight="700" text-anchor="end">K</text>
+                    <text x="195" y="208" font-size="9.5" font-weight="700" text-anchor="end">L</text>
+                    <!-- Pivot at top (30, 80) -->
+                    <circle cx="30" cy="80" r="4.5" fill="#0D0D0D"/>
+                    <line x1="30" y1="80" x2="135" y2="195" stroke="#0D0D0D" stroke-width="2.5"/>
+                    <line x1="30" y1="80" x2="85" y2="195" stroke="#FF4F00" stroke-width="3"/>
+                    <line x1="30" y1="80" x2="185" y2="195" stroke="#383835" stroke-width="1.8" stroke-dasharray="4,3"/>
+                    <text x="45" y="160" fill="#FF4F00" font-size="8.5" font-weight="700">↑w (+pend)</text>
+                    <text x="145" y="155" fill="#383835" font-size="8.5">↓w (−pend)</text>
+                    <text x="104" y="232" font-size="9" font-weight="700" text-anchor="middle">PIVOTA EN ORDENADA (CT/r FIJO)</text>
+                    <text x="104" y="246" fill="#383835" font-size="8.2" text-anchor="middle">Si ↑w ⇒ compra menos L (+empinada)</text>
+                  </g>
+
+                  <!-- SUB-PANEL C: CHANGE IN INTEREST (r) -->
+                  <g transform="translate(460, 10)">
+                    <rect x="0" y="0" width="210" height="260" fill="#FAF9F6" stroke="#0D0D0D" stroke-width="1.5"/>
+                    <rect x="0" y="0" width="210" height="22" fill="#0D0D0D"/>
+                    <text x="105" y="15" fill="#FAF9F6" font-size="9.5" font-weight="700" text-anchor="middle">C · VARIACIÓN DEL INTERÉS (Δr)</text>
+                    <line x1="30" y1="195" x2="195" y2="195" stroke="#0D0D0D" stroke-width="2"/>
+                    <line x1="30" y1="35" x2="30" y2="195" stroke="#0D0D0D" stroke-width="2"/>
+                    <text x="22" y="45" font-size="9.5" font-weight="700" text-anchor="end">K</text>
+                    <text x="195" y="208" font-size="9.5" font-weight="700" text-anchor="end">L</text>
+                    <!-- Pivot at bottom abscissa (150, 195) -->
+                    <circle cx="150" cy="195" r="4.5" fill="#0D0D0D"/>
+                    <line x1="30" y1="95" x2="150" y2="195" stroke="#0D0D0D" stroke-width="2.5"/>
+                    <line x1="30" y1="145" x2="150" y2="195" stroke="#FF4F00" stroke-width="3"/>
+                    <line x1="30" y1="50" x2="150" y2="195" stroke="#383835" stroke-width="1.8" stroke-dasharray="4,3"/>
+                    <text x="42" y="155" fill="#FF4F00" font-size="8.5" font-weight="700">↑r (−pend)</text>
+                    <text x="75" y="75" fill="#383835" font-size="8.5">↓r (+pend)</text>
+                    <text x="105" y="232" font-size="9" font-weight="700" text-anchor="middle">PIVOTA EN ABSCISA (CT/w FIJO)</text>
+                    <text x="105" y="246" fill="#383835" font-size="8.2" text-anchor="middle">Si ↑r ⇒ baja CT/r y baja pend. w/r</text>
+                  </g>
+                </svg>
+              </div>
+              <div class="sch-foot">
+                <span>CLAVE ALGEBRAICA: r ESTÁ EN EL DENOMINADOR TANTO DE LA ORDENADA (CT/r) COMO DE LA PENDIENTE (w/r)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 04 · EQUILIBRIO DUAL DEL PRODUCTOR, SENDERO DE EXPANSIÓN Y ESCALA
+     ===================================================================== -->
+<section id="s04">
+  <div class="wrap">
+    <div class="g12 shead">
+      <div class="s3"><span class="code o">SEC-04</span></div>
+      <div class="s6"><span class="eyebrow">Optimización de Largo Plazo · Tangencia, Sendero de Expansión y Rendimientos a Escala</span></div>
+      <div class="s3 right"><span class="code">VID · ADBuWgoNOuc [II]</span></div>
+    </div>
+
+    <div class="g12">
+      <h2 class="h2 s9">El Problema Dual del Productor y los Rendimientos a Escala</h2>
+      <div class="s3 right" style="align-self:end"><span class="tag">OPTIMIZACIÓN LP</span></div>
+
+      <!-- DUAL PROBLEM CARDS -->
+      <div class="s6 callout" data-k="ENFOQUE 01 // MAXIMIZAR PRODUCCIÓN SUJETO A UN COSTO">
+        <h3 class="h3">Dado el presupuesto fijo (CT), alcanzar la máxima producción</h3>
+        <p class="small" style="margin-top:8px">
+          La empresa <strong>conoce exactamente cuánto dinero dispone para gastar (\(\overline{CT}\))</strong> y conoce los precios de los factores (\(w, r\)). Por lo tanto, la <strong>Recta de Isocosto está fija</strong>. Sobre esa recta existen infinitas combinaciones comprables, pero la empresa busca aquella que alcance la <strong>Isocuanta más alejada posible del origen</strong>.
+        </p>
+      </div>
+
+      <div class="s6 callout" data-k="ENFOQUE 02 // MINIMIZAR COSTOS SUJETO A UNA PRODUCCIÓN">
+        <h3 class="h3">Dada la meta de producción (Q), gastar el mínimo costo</h3>
+        <p class="small" style="margin-top:8px">
+          La empresa <strong>conoce el volumen exacto que necesita producir (\(\overline{Q}\))</strong>. Por lo tanto, la <strong>Curva Isocuanta está fija</strong>. También conoce la pendiente de las isocostos (\(-w/r\)) por los precios de mercado. El objetivo es elegir sobre esa isocuanta la combinación que toque la <strong>Recta de Isocosto más cercana posible al origen</strong>.
+        </p>
+      </div>
+
+      <!-- TANGENCY CONDITION -->
+      <div class="s12">
+        <div class="eq big">
+          <span class="eqk">EQ-06 · CONDICIÓN DE EQUILIBRIO (TANGENCIA EN PUNTO H)</span>
+          \[ \text{Pendiente Isocuanta} = \text{Pendiente Isocosto} \implies RMST_{K,L} = \frac{w}{r} \implies \mathbf{\frac{PMg_L}{PMg_K} = \frac{w}{r}} \Longleftrightarrow \mathbf{\frac{PMg_L}{w} = \frac{PMg_K}{r}} \]
+          <p style="font-size:14px;color:var(--ink)">
+            <strong>En ambos enfoques duales el óptimo se alcanza en el punto de tangencia H:</strong> La última igualdad (\(\frac{PMg_L}{w} = \frac{PMg_K}{r}\)), obtenida por pasaje de términos, expresa la ley económica fundamental del equilibrio del productor: <strong>en el óptimo, el último peso gastado en el factor Trabajo aporta exactamente la misma productividad marginal que el último peso gastado en el factor Capital</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- FIG-04: TANGENCY, SR vs LR ADJUSTMENT, EXPANSION PATH & RETURNS TO SCALE -->
+      <div class="s12" style="margin-top:calc(var(--u)*3)">
+        <div class="schematic">
+          <div class="sch-head">
+            <span>FIG-04 // EQUILIBRIO DE TANGENCIA (H), RIGIDEZ DE CP VS. LP, SENDERO DE EXPANSIÓN Y RENDIMIENTOS A ESCALA</span>
+            <span class="o">SÍNTESIS GRÁFICA DE LARGO PLAZO</span>
+          </div>
+          <div class="sch-body">
+            <svg viewBox="0 0 1000 340" role="img" aria-label="Tres paneles: Equilibrio de tangencia y ajuste CP vs LP, Sendero de Expansión, y Rendimientos a Escala en Isocuantas">
+              <!-- PANEL 1: SHORT RUN RIGIDITY (A -> B) VS LONG RUN OPTIMIZATION (A -> C) -->
+              <g transform="translate(15, 15)">
+                <rect x="0" y="0" width="315" height="305" fill="#FAF9F6" stroke="#0D0D0D" stroke-width="1.5"/>
+                <rect x="0" y="0" width="315" height="24" fill="#0D0D0D"/>
+                <text x="157" y="16" fill="#FAF9F6" font-size="10" font-weight="700" text-anchor="middle">1 · AJUSTE CORTO PLAZO (B) VS. LARGO PLAZO (C)</text>
+                <!-- Axes -->
+                <line x1="40" y1="240" x2="295" y2="240" stroke="#0D0D0D" stroke-width="2"/>
+                <line x1="40" y1="40" x2="40" y2="240" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="30" y="50" font-size="10" font-weight="700" text-anchor="end">K</text>
+                <text x="295" y="254" font-size="10" font-weight="700" text-anchor="end">L</text>
+
+                <!-- 3 Parallel Isocosts -->
+                <!-- Isocost 1 (tangent at A for Q=100) -->
+                <line x1="40" y1="130" x2="185" y2="240" stroke="#0D0D0D" stroke-width="1.8"/>
+                <!-- Isocost 2 (tangent at C for Q=200 - Long Run Optimum) -->
+                <line x1="40" y1="88" x2="240" y2="240" stroke="#FF4F00" stroke-width="2.5"/>
+                <!-- Isocost 3 (passes through B without tangency - High Short Run Cost) -->
+                <line x1="40" y1="54" x2="285" y2="240" stroke="#383835" stroke-width="1.8" stroke-dasharray="4,3"/>
+
+                <!-- Isoquant Q=100 tangent at A(105, 181) -->
+                <path d="M 65 95 C 75 155, 115 192, 195 215" fill="none" stroke="#0D0D0D" stroke-width="2.5"/>
+                <text x="200" y="218" font-size="9.5" font-weight="700">Q=100</text>
+
+                <!-- Isoquant Q=200 tangent at C(132, 158) and passing through B(198, 181) -->
+                <path d="M 98 65 C 106 132, 145 170, 255 192" fill="none" stroke="#0D0D0D" stroke-width="2.5"/>
+                <text x="258" y="195" font-size="9.5" font-weight="700">Q=200</text>
+
+                <!-- Fixed Capital line K0 = 181 -->
+                <line x1="40" y1="181" x2="215" y2="181" stroke="#383835" stroke-width="1.2" stroke-dasharray="2,2"/>
+                <text x="34" y="184" font-size="9" font-weight="700" text-anchor="end">K₀</text>
+
+                <!-- Points A, B, C -->
+                <circle cx="105" cy="181" r="5" fill="#0D0D0D"/>
+                <text x="95" y="196" font-size="9.5" font-weight="700">A</text>
+
+                <circle cx="198" cy="181" r="5.5" fill="#FAF9F6" stroke="#0D0D0D" stroke-width="2.5"/>
+                <text x="204" y="176" font-size="9.5" font-weight="700">B (CP: Carísimo)</text>
+
+                <circle cx="132" cy="158" r="6" fill="#FF4F00" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="138" y="150" fill="#FF4F00" font-size="9.5" font-weight="700">C (LP: Óptimo)</text>
+
+                <text x="157" y="274" font-size="9" font-weight="700" text-anchor="middle">EN CP (K₀ FIJO) SALTA DE A → B (ISOCOSTO ALTA)</text>
+                <text x="157" y="288" fill="#383835" font-size="8.5" text-anchor="middle">En LP ajusta K y L hacia C (Tangencia = Menor Costo)</text>
+              </g>
+
+              <!-- PANEL 2: EXPANSION PATH -->
+              <g transform="translate(345, 15)">
+                <rect x="0" y="0" width="310" height="305" fill="#FAF9F6" stroke="#0D0D0D" stroke-width="1.5"/>
+                <rect x="0" y="0" width="310" height="24" fill="#0D0D0D"/>
+                <text x="155" y="16" fill="#FAF9F6" font-size="10" font-weight="700" text-anchor="middle">2 · SENDERO DE EXPANSIÓN DE LA EMPRESA</text>
+                <!-- Axes -->
+                <line x1="40" y1="240" x2="290" y2="240" stroke="#0D0D0D" stroke-width="2"/>
+                <line x1="40" y1="40" x2="40" y2="240" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="30" y="50" font-size="10" font-weight="700" text-anchor="end">K</text>
+                <text x="290" y="254" font-size="10" font-weight="700" text-anchor="end">L</text>
+
+                <!-- Parallel Isocosts -->
+                <line x1="40" y1="160" x2="145" y2="240" stroke="#383835" stroke-width="1.2"/>
+                <line x1="40" y1="115" x2="205" y2="240" stroke="#383835" stroke-width="1.2"/>
+                <line x1="40" y1="70" x2="265" y2="240" stroke="#383835" stroke-width="1.2"/>
+
+                <!-- 3 Isoquants -->
+                <path d="M 62 130 C 70 180, 95 205, 150 220" fill="none" stroke="#0D0D0D" stroke-width="2"/>
+                <path d="M 90 95 C 102 150, 132 182, 205 200" fill="none" stroke="#0D0D0D" stroke-width="2"/>
+                <path d="M 120 60 C 135 122, 172 155, 260 175" fill="none" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="154" y="222" font-size="8.5" font-weight="700">Q=100</text>
+                <text x="209" y="202" font-size="8.5" font-weight="700">Q=200</text>
+                <text x="263" y="177" font-size="8.5" font-weight="700">Q=300</text>
+
+                <!-- Expansion Path Curve connecting tangencies -->
+                <path d="M 40 240 Q 115 175, 225 95" fill="none" stroke="#FF4F00" stroke-width="3.5"/>
+                <circle cx="88" cy="197" r="5" fill="#FF4F00" stroke="#0D0D0D" stroke-width="2"/>
+                <circle cx="128" cy="166" r="5" fill="#FF4F00" stroke="#0D0D0D" stroke-width="2"/>
+                <circle cx="170" cy="135" r="5" fill="#FF4F00" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="205" y="85" fill="#FF4F00" font-size="10" font-weight="700" text-anchor="middle">SENDERO DE EXPANSIÓN</text>
+
+                <text x="155" y="274" font-size="9" font-weight="700" text-anchor="middle">UNE TODOS LOS PUNTOS DE TANGENCIA ÓPTIMOS</text>
+                <text x="155" y="288" fill="#383835" font-size="8.5" text-anchor="middle">Combinaciones (K*, L*) óptimas para cada nivel de Q</text>
+              </g>
+
+              <!-- PANEL 3: RETURNS TO SCALE ON ISOQUANTS -->
+              <g transform="translate(670, 15)">
+                <rect x="0" y="0" width="315" height="305" fill="#FAF9F6" stroke="#0D0D0D" stroke-width="1.5"/>
+                <rect x="0" y="0" width="315" height="24" fill="#0D0D0D"/>
+                <text x="157" y="16" fill="#FAF9F6" font-size="10" font-weight="700" text-anchor="middle">3 · RENDIMIENTOS A ESCALA (DUPLICAR 1K,1L → 2K,2L)</text>
+
+                <!-- Table-like visual comparison inside SVG -->
+                <g transform="translate(15, 38)">
+                  <rect x="0" y="0" width="285" height="64" fill="#EFECE4" stroke="#0D0D0D" stroke-width="1"/>
+                  <text x="10" y="18" font-size="10" font-weight="700">A · CONSTANTES A ESCALA (Δ%Q = Δ%Factores)</text>
+                  <text x="10" y="35" font-size="9" fill="#383835">(1K, 1L) → Q=100   |   (2K, 2L) → Q=200 (Exactamente el doble)</text>
+                  <text x="10" y="52" font-size="9" font-weight="700">Distancia entre isocuantas: UNIFORME</text>
+                </g>
+
+                <g transform="translate(15, 114)">
+                  <rect x="0" y="0" width="285" height="68" fill="#FF4F00" fill-opacity="0.14" stroke="#FF4F00" stroke-width="1.5"/>
+                  <text x="10" y="18" font-size="10" font-weight="700">B · CRECIENTES A ESCALA (Δ%Q &gt; Δ%Factores)</text>
+                  <text x="10" y="35" font-size="9" fill="#0D0D0D">(1K, 1L) → Q=100   |   (2K, 2L) → Q=300 (Más del doble)</text>
+                  <text x="10" y="54" font-size="9" font-weight="700" fill="#FF4F00">Las isocuantas (100, 200, 300) SE ACERCAN entre sí</text>
+                </g>
+
+                <g transform="translate(15, 194)">
+                  <rect x="0" y="0" width="285" height="64" fill="#EFECE4" stroke="#0D0D0D" stroke-width="1"/>
+                  <text x="10" y="18" font-size="10" font-weight="700">C · DECRECIENTES A ESCALA (Δ%Q &lt; Δ%Factores)</text>
+                  <text x="10" y="35" font-size="9" fill="#383835">(1K, 1L) → Q=100   |   (2K, 2L) → Q=150 (Menos del doble)</text>
+                  <text x="10" y="52" font-size="9" font-weight="700">Las isocuantas SE SEPARAN cada vez más</text>
+                </g>
+
+                <text x="157" y="284" font-size="8.8" font-weight="700" text-anchor="middle">CONECTA CON ECONOMÍAS Y DESECONOMÍAS DE ESCALA EN COSTOS LP</text>
+              </g>
+            </svg>
+          </div>
+          <div class="sch-foot">
+            <span>MORALEJA DE CÁTEDRA: CAMBIAR LA PRODUCCIÓN DE UN DÍA PARA EL OTRO (CP, PUNTO B) SIEMPRE ES MÁS CARO QUE CON TIEMPO DE AJUSTE (LP, PUNTO C)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- DUAL NUMERICAL EXERCISES FROM VIDEO 3 + SIM-02 -->
+      <div class="s12" style="margin-top:calc(var(--u)*5)">
+        <div class="g12 shead" style="margin-bottom:calc(var(--u)*3)">
+          <div class="s3"><span class="code b">EJERCICIOS DUALES · LP</span></div>
+          <div class="s6"><span class="eyebrow">Resolución paso a paso del Video 3 · Min 60:10 a 70:00 · Q = 100·K·L</span></div>
+          <div class="s3 right"><span class="code">w = 10 · r = 20</span></div>
+        </div>
+
+        <div class="g12">
+          <!-- Shared Step 1 -->
+          <div class="s12 callout" data-k="PASO 1 COMÚN A AMBOS EJERCICIOS // CONDICIÓN DE EQUILIBRIO (SENDERO DE EXPANSIÓN)">
+            <p class="small" style="margin:0">
+              Dada la función de producción \(Q = 100 \cdot K \cdot L\) y los precios de los factores \(w = \$10\) (trabajo) y \(r = \$20\) (capital), primero calculamos las productividades marginales derivando parcialmente respecto de \(L\) y de \(K\), e igualamos la \(RMST_{K,L}\) a \(\frac{w}{r}\):
+            </p>
+            <div class="eq" style="margin-top:10px">
+              <span class="eqk">TANGENCIA</span>
+              \[ PMg_L = \frac{\partial Q}{\partial L} = 100K \quad;\quad PMg_K = \frac{\partial Q}{\partial K} = 100L \implies \frac{PMg_L}{PMg_K} = \frac{w}{r} \implies \frac{100K}{100L} = \frac{10}{20} \implies \frac{K}{L} = \frac{1}{2} \implies \mathbf{L = 2K} \]
+              <p><strong>Interpretación:</strong> En cualquier óptimo de largo plazo con estos precios, la empresa siempre contratará <strong>el doble de unidades de Trabajo que de Capital (\(L = 2K\))</strong>. La diferencia entre ambos ejercicios radica exclusivamente en dónde se reemplaza esta relación \(L = 2K\) en el Paso 2.</p>
+            </div>
+          </div>
+
+          <!-- Exercise A: Max Q s.t. CT -->
+          <div class="s6 callout accent" data-k="CASO A // MAXIMIZAR PRODUCCIÓN SUJETO A CT = $1.000">
+            <h3 class="h3">Dato inicial: Presupuesto CT = $1.000</h3>
+            <p class="small" style="margin-top:8px">
+              <strong>Paso 2A:</strong> Como el dato conocido es lo que la empresa quiere gastar (\(CT = 1.000\)), reemplazamos \(L = 2K\) en la <strong>ecuación de la Isocosto</strong> (\(CT = rK + wL\)):
+            </p>
+            <div class="eq" style="margin-top:8px;height:auto">
+              <span class="eqk">ISOCOSTO</span>
+              \[ 1.000 = 20K + 10L \xrightarrow{L=2K} 1.000 = 20K + 10(2K) = 40K \]
+              \[ \mathbf{K^* = 25\text{ máquinas}} \implies L^* = 2(25) = \mathbf{50\text{ trabajadores}} \]
+            </div>
+            <p class="small" style="margin-top:10px">
+              <strong>Paso 3A (Máxima Producción alcanzada):</strong> Se reemplazan \(K^*=25\) y \(L^*=50\) en la función de producción \(Q = 100 \cdot K \cdot L\).<br>
+              <em>Nota técnica sobre la filmina del video:</em> Al reemplazar \(100 \cdot 25 \cdot 50\), el cálculo aritmético exacto da \(\mathbf{Q^* = 125.000\text{ unidades}}\) (en la filmina del video el profesor anota \(250.000\) al operar mentalmente \(25 \times 50\); el procedimiento algebraico y la combinación óptima \((K^*=25, L^*=50)\) son idénticos).
+            </p>
+          </div>
+
+          <!-- Exercise B: Min CT s.t. Q -->
+          <div class="s6 callout accent" data-k="CASO B // MINIMIZAR COSTO SUJETO A META DE PRODUCCIÓN Q">
+            <h3 class="h3">Dato inicial: Meta de Producto Q&#772;</h3>
+            <p class="small" style="margin-top:8px">
+              <strong>Paso 2B:</strong> Ahora la empresa no parte del presupuesto, sino de la cantidad que necesita producir (\(\overline{Q}\)). Por ende, reemplazamos \(L = 2K\) en la <strong>Función de Producción</strong>:
+            </p>
+            <div class="eq" style="margin-top:8px;height:auto">
+              <span class="eqk">ISOCUANTA</span>
+              \[ \overline{Q} = 100 \cdot K \cdot L \xrightarrow{L=2K} \overline{Q} = 100 \cdot K \cdot (2K) = 200\,K^2 \]
+              \[ K^* = \sqrt{\frac{\overline{Q}}{200}} = \mathbf{25\text{ máquinas}} \implies \mathbf{L^* = 50\text{ trabajadores}} \]
+            </div>
+            <p class="small" style="margin-top:10px">
+              <strong>Paso 3B (Mínimo Costo Total necesario):</strong> Se reemplazan \(K^*=25\) y \(L^*=50\) en la función de Costo Total:
+              \[ CT_{\min} = 20(25) + 10(50) = 500 + 500 = \mathbf{\$1.000} \]
+              Queda demostrada la dualidad perfecta entre ambos problemas.
+            </p>
+          </div>
+
+          <!-- INTERACTIVE SIMULATOR SIM-02 -->
+          <div class="s12" style="margin-top:calc(var(--u)*2)">
+            <div class="sim" id="sim02">
+              <div class="top">
+                <span class="code">SIM-02 · CALCULADORA DUAL DE EQUILIBRIO DE LARGO PLAZO · Q = 100·K·L</span>
+                <span class="code" id="sim2State" style="background:var(--signal);color:var(--ink);padding:2px 8px">MODO: MAXIMIZAR Q SUJETO A CT</span>
+              </div>
+              <div class="ctrl">
+                <div>
+                  <span class="eyebrow">Tipo de Problema Dual</span>
+                  <div class="seg" style="margin-top:10px">
+                    <button type="button" id="mMaxQ" aria-pressed="true">1 · Max Q (dado CT)</button>
+                    <button type="button" id="mMinC" aria-pressed="false">2 · Min CT (dado Q)</button>
+                  </div>
+                </div>
+                <div>
+                  <label class="eyebrow" for="s2Target" id="s2TargetLab">Presupuesto Costo Total (CT $)</label>
+                  <div class="range">
+                    <input type="range" id="s2Target" min="200" max="3000" step="100" value="1000">
+                    <output id="s2TargetOut" for="s2Target">1.000</output>
+                  </div>
+                </div>
+                <div>
+                  <label class="eyebrow" for="s2Ratio">Precios de Factores (w / r)</label>
+                  <div class="seg" style="margin-top:10px">
+                    <button type="button" class="prBtn" data-w="10" data-r="20" aria-pressed="true">w=10 · r=20</button>
+                    <button type="button" class="prBtn" data-w="20" data-r="20" aria-pressed="false">w=20 · r=20</button>
+                    <button type="button" class="prBtn" data-w="20" data-r="10" aria-pressed="false">w=20 · r=10</button>
+                  </div>
+                </div>
+              </div>
+              <div class="out">
+                <div>
+                  <div class="eyebrow">Sendero de Expansión</div>
+                  <div class="v num" id="s2Path">L = 2,0·K</div>
+                  <div class="small" style="margin-top:4px" id="s2Slope">Pendiente w/r = 0,50</div>
+                </div>
+                <div>
+                  <div class="eyebrow">Capital Óptimo (K*)</div>
+                  <div class="v o num" id="s2K">25,0</div>
+                  <div class="small" style="margin-top:4px" id="s2KMax">Ordenada CT/r = 50,0</div>
+                </div>
+                <div>
+                  <div class="eyebrow">Trabajo Óptimo (L*)</div>
+                  <div class="v o num" id="s2L">50,0</div>
+                  <div class="small" style="margin-top:4px" id="s2LMax">Abscisa CT/w = 100,0</div>
+                </div>
+                <div>
+                  <div class="eyebrow" id="s2ResLab">Producción Máxima (Q*)</div>
+                  <div class="v num" id="s2Res">125.000</div>
+                  <div class="small" style="margin-top:4px" id="s2EqCheck">PMgL/w = PMgK/r = 250</div>
+                </div>
+              </div>
+              <div class="note" id="s2Note">
+                CONDICIÓN DE TANGENCIA VERIFICADA: Con w = $10 y r = $20, cada unidad de capital cuesta el doble que una de trabajo, por lo que en el óptimo la empresa utiliza el doble de trabajadores que de máquinas (L* = 50, K* = 25), gastando $500 en cada factor.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 05 · COSTOS DE CORTO PLAZO Y SU DUALIDAD CON PRODUCCIÓN
+     ===================================================================== -->
+<section id="s05">
+  <div class="wrap">
+    <div class="g12 shead">
+      <div class="s3"><span class="code o">SEC-05</span></div>
+      <div class="s6"><span class="eyebrow">Estructura de Costos con Factores Fijos · Relación Espejo con Productividad</span></div>
+      <div class="s3 right"><span class="code">VID · Fx9BIEkLldY [I]</span></div>
+    </div>
+
+    <div class="g12">
+      <h2 class="h2 s9">Costos de Corto Plazo y Simetría Espejo</h2>
+      <div class="s3 right" style="align-self:end"><span class="tag o">PILAR 03 // COSTOS CP</span></div>
+
+      <p class="body s8">
+        En el corto plazo, la existencia de al menos un factor productivo fijo origina <strong>Costos Fijos (\(CF\))</strong>. Todas las curvas de costos de corto plazo (totales, medios y marginales) son el <strong>reflejo geométrico exacto (en espejo invertido)</strong> de las curvas de producción de corto plazo vistas en la Sección 02.
+      </p>
+      <div class="s4"></div>
+
+      <!-- 6 Equations of Short-Run Costs -->
+      <div class="s4">
+        <div class="eq">
+          <span class="eqk">EQ-07 · CT</span>
+          \[ CT = CF + CV(Q) \]
+          <p><strong>Costo Total (\(CT\)):</strong> Suma del Costo Fijo (\(CF\), constante para todo \(Q\), incluso si \(Q=0\)) más el Costo Variable (\(CV\), que parte de \(0\) cuando \(Q=0\)).</p>
+        </div>
+      </div>
+      <div class="s4">
+        <div class="eq">
+          <span class="eqk">EQ-08 · CMeF</span>
+          \[ CMeF = \frac{CF}{Q} \]
+          <p><strong>Costo Medio Fijo (\(CMeF\)):</strong> Cae continuamente a medida que aumenta \(Q\) (el \(CF\) se "desparrama" en más unidades). Es asintótico al eje horizontal: tiende a \(0\) pero nunca llega a \(0\).</p>
+        </div>
+      </div>
+      <div class="s4">
+        <div class="eq">
+          <span class="eqk">EQ-09 · CMeV</span>
+          \[ CMeV = \frac{CV}{Q} \]
+          <p><strong>Costo Medio Variable (\(CMeV\)):</strong> Costo variable por unidad producida. Tiene forma de parábola en "U" (espejo inverso de la Productividad Media \(PMe_L\)).</p>
+        </div>
+      </div>
+      <div class="s6">
+        <div class="eq">
+          <span class="eqk">EQ-10 · CMeT</span>
+          \[ CMeT = \frac{CT}{Q} = CMeF + CMeV \]
+          <p><strong>Costo Medio Total (\(CMeT\)):</strong> Tiene forma de parábola en "U". Al principio está muy separado del \(CMeV\) (porque el \(CMeF\) es grande), pero a medida que aumenta \(Q\) <strong>las curvas \(CMeT\) y \(CMeV\) se van juntando asintóticamente</strong> porque el componente fijo por unidad casi desaparece.</p>
+        </div>
+      </div>
+      <div class="s6">
+        <div class="eq">
+          <span class="eqk">EQ-11 · CMg</span>
+          \[ CMg = \frac{\Delta CT}{\Delta Q} = \frac{\Delta CV}{\Delta Q} = \frac{d(CT)}{dQ} = \frac{d(CV)}{dQ} \]
+          <p><strong>Costo Marginal (\(CMg\)):</strong> Cuánto varía el costo total (o el costo variable, ya que es la única parte del \(CT\) que varía) al producir una unidad adicional. Tiene forma de "U" y <strong>corta tanto al \(CMeV\) como al \(CMeT\) exactamente en sus puntos mínimos</strong>.</p>
+        </div>
+      </div>
+
+      <!-- Table 03: Short-Run Cost Table from Video 1 -->
+      <div class="s12" style="margin-top:calc(var(--u)*3)">
+        <div class="eyebrow" style="margin-bottom:8px">TAB-03 · TABLA DE COSTOS DE CORTO PLAZO DE LA CÁTEDRA (CF = $50, VALORES EN UNIDADES MONETARIAS $)</div>
+        <div class="tbl">
+          <table>
+            <thead>
+              <tr>
+                <th>Cantidad (Q)</th>
+                <th>Costo Fijo (CF)</th>
+                <th>Costo Variable (CV)</th>
+                <th>Costo Total (CT = CF+CV)</th>
+                <th>CMeF = CF/Q</th>
+                <th>CMeV = CV/Q</th>
+                <th>CMeT = CT/Q</th>
+                <th>CMg = ΔCT/ΔQ</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><b>0</b></td><td>$ 50</td><td>$ 0</td><td>$ 50</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td><b>1</b></td><td>$ 50</td><td>$ 50</td><td>$ 100</td><td>$ 50,00</td><td>$ 50,00</td><td>$ 100,00</td><td>$ 50</td></tr>
+              <tr class="hl"><td><b>2 · MÍN CMg</b></td><td>$ 50</td><td>$ 78</td><td>$ 128</td><td>$ 25,00</td><td>$ 39,00</td><td>$ 64,00</td><td><b>$ 28 (MÍN)</b></td></tr>
+              <tr><td><b>3</b></td><td>$ 50</td><td>$ 98</td><td>$ 148</td><td>$ 16,67</td><td>$ 32,67</td><td>$ 49,33</td><td>$ 20</td></tr>
+              <tr class="sub-hl"><td><b>4 · MÍN CMeV</b></td><td>$ 50</td><td>$ 112</td><td>$ 162</td><td>$ 12,50</td><td><b>$ 28,00 (MÍN)</b></td><td>$ 40,50</td><td>$ 14 → sube</td></tr>
+              <tr><td><b>5 · MÍN CMeT</b></td><td>$ 50</td><td>$ 145</td><td>$ 195</td><td>$ 10,00</td><td>$ 29,00</td><td><b>$ 39,00 (MÍN)</b></td><td>$ 33</td></tr>
+              <tr><td><b>6</b></td><td>$ 50</td><td>$ 210</td><td>$ 260</td><td>$ 8,33</td><td>$ 35,00</td><td>$ 43,33</td><td>$ 65</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small" style="margin-top:8px;color:var(--ink-muted)">
+          <strong>Lectura de cálculo discreto del video:</strong> Al pasar de \(Q=1\) a \(Q=2\), el Costo Total sube de \(\$100\) a \(\$128\) (y el Costo Variable sube de \(\$50\) a \(\$78\)). En ambos casos la variación es \(\Delta CT = \Delta CV = \$28\) dividida por \(\Delta Q = 1\), arrojando un Costo Marginal \(CMg = \$28\).
+        </p>
+      </div>
+
+      <!-- FIG-05: DUAL MIRROR SCHEMATIC (PRODUCTION vs COSTS) -->
+      <div class="s12" style="margin-top:calc(var(--u)*4)">
+        <div class="schematic">
+          <div class="sch-head">
+            <span>FIG-05 // ESPEJO MICROECONÓMICO: DUALIDAD ENTRE PRODUCCIÓN DE CORTO PLAZO Y COSTOS DE CORTO PLAZO</span>
+            <span class="o">CORRESPONDENCIA EXACTA DE HITOS A Y C</span>
+          </div>
+          <div class="sch-body">
+            <svg viewBox="0 0 1000 600" role="img" aria-label="Cuatro gráficos comparados: Producto Total vs Costo Total/Variable, y Productividad Marginal/Media vs Costo Marginal/Medio">
+              <defs>
+                <pattern id="grid2" width="25" height="25" patternUnits="userSpaceOnUse">
+                  <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#E5E2D9" stroke-width="1"/>
+                </pattern>
+              </defs>
+
+              <!-- LEFT COLUMN: PRODUCTION (Q, PMg, PMe) -->
+              <!-- Top-Left: Q(L) -->
+              <g transform="translate(15, 15)">
+                <rect x="0" y="0" width="470" height="270" fill="url(#grid2)" stroke="#0D0D0D" stroke-width="1.5"/>
+                <rect x="0" y="0" width="470" height="24" fill="#0D0D0D"/>
+                <text x="235" y="16" fill="#FAF9F6" font-size="10.5" font-weight="700" text-anchor="middle">1A · FUNCIÓN DE PRODUCCIÓN (Q) · CRECE RÁPIDO Y LUEGO LENTO</text>
+                <line x1="45" y1="235" x2="445" y2="235" stroke="#0D0D0D" stroke-width="2"/>
+                <line x1="45" y1="35" x2="45" y2="235" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="35" y="48" font-size="11" font-weight="700" text-anchor="end">Q</text>
+                <text x="445" y="252" font-size="10.5" font-weight="700" text-anchor="end">TRABAJO (L)</text>
+                <!-- Inflection guide A -->
+                <line x1="190" y1="24" x2="190" y2="235" stroke="#FF4F00" stroke-width="1.5" stroke-dasharray="4,4"/>
+                <!-- Curve Q -->
+                <path d="M 45 235 C 105 232, 150 200, 190 155 C 245 95, 320 65, 395 60" fill="none" stroke="#0D0D0D" stroke-width="3.5"/>
+                <circle cx="190" cy="155" r="6" fill="#FF4F00" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="198" y="162" font-size="10" font-weight="700">A (Inflexión de Q)</text>
+                <text x="115" y="220" font-size="9.5" font-weight="700" text-anchor="middle">Tasa Creciente</text>
+                <text x="305" y="220" font-size="9.5" font-weight="700" text-anchor="middle">Tasa Decreciente (LRMD)</text>
+              </g>
+
+              <!-- Bottom-Left: PMg_L & PMe_L -->
+              <g transform="translate(15, 305)">
+                <rect x="0" y="0" width="470" height="275" fill="url(#grid2)" stroke="#0D0D0D" stroke-width="1.5"/>
+                <rect x="0" y="0" width="470" height="24" fill="#0D0D0D"/>
+                <text x="235" y="16" fill="#FAF9F6" font-size="10.5" font-weight="700" text-anchor="middle">1B · PRODUCTIVIDADES (PMg_L Y PMe_L) · PARÁBOLAS INVERTIDAS (∩)</text>
+                <line x1="45" y1="235" x2="445" y2="235" stroke="#0D0D0D" stroke-width="2"/>
+                <line x1="45" y1="35" x2="45" y2="235" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="38" y="48" font-size="10" font-weight="700" text-anchor="end">PMg/PMe</text>
+                <text x="445" y="252" font-size="10.5" font-weight="700" text-anchor="end">TRABAJO (L)</text>
+                <line x1="190" y1="24" x2="190" y2="235" stroke="#FF4F00" stroke-width="1.5" stroke-dasharray="4,4"/>
+                <line x1="275" y1="24" x2="275" y2="235" stroke="#0D0D0D" stroke-width="1.5" stroke-dasharray="4,4"/>
+                <!-- PMe_L -->
+                <path d="M 45 235 C 125 180, 210 115, 275 115 C 335 115, 390 150, 430 185" fill="none" stroke="#0D0D0D" stroke-width="3"/>
+                <text x="415" y="170" font-size="11" font-weight="700">PMe_L</text>
+                <!-- PMg_L -->
+                <path d="M 45 235 C 110 140, 150 65, 190 65 C 225 65, 250 92, 275 115 C 325 162, 370 205, 405 235" fill="none" stroke="#FF4F00" stroke-width="3.5"/>
+                <text x="395" y="220" fill="#FF4F00" font-size="11" font-weight="700">PMg_L</text>
+                <circle cx="190" cy="65" r="6" fill="#FF4F00" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="190" y="53" font-size="9.5" font-weight="700" text-anchor="middle">A · MÁX PMg_L</text>
+                <circle cx="275" cy="115" r="6" fill="#0D0D0D"/>
+                <text x="338" y="112" font-size="9.5" font-weight="700" text-anchor="middle">C · MÁX PMe_L</text>
+              </g>
+
+              <!-- RIGHT COLUMN: SHORT-RUN COSTS (CT, CV, CF & CMg, CMeT, CMeV, CMeF) -->
+              <!-- Top-Right: CT, CV, CF -->
+              <g transform="translate(515, 15)">
+                <rect x="0" y="0" width="470" height="270" fill="url(#grid2)" stroke="#0D0D0D" stroke-width="1.5"/>
+                <rect x="0" y="0" width="470" height="24" fill="#FF4F00"/>
+                <text x="235" y="16" fill="#0D0D0D" font-size="10.5" font-weight="700" text-anchor="middle">2A · COSTOS TOTALES (CT, CV, CF) · CRECEN LENTO Y LUEGO RÁPIDO</text>
+                <line x1="45" y1="235" x2="445" y2="235" stroke="#0D0D0D" stroke-width="2"/>
+                <line x1="45" y1="35" x2="45" y2="235" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="35" y="48" font-size="11" font-weight="700" text-anchor="end">$</text>
+                <text x="445" y="252" font-size="10.5" font-weight="700" text-anchor="end">CANTIDAD (Q)</text>
+                <!-- Inflection guide A' -->
+                <line x1="190" y1="24" x2="190" y2="235" stroke="#FF4F00" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+                <!-- Fixed Cost CF (Horizontal line at y=185, height = 50px) -->
+                <line x1="45" y1="185" x2="425" y2="185" stroke="#383835" stroke-width="2.5" stroke-dasharray="6,4"/>
+                <text x="432" y="189" font-size="11" font-weight="700">CF ($50)</text>
+
+                <!-- Variable Cost CV (Starts at origin (45,235), grows at decreasing rate to (190,180), then at increasing rate to (385,85)) -->
+                <path d="M 45 235 C 95 200, 145 188, 190 180 C 255 168, 330 135, 395 75" fill="none" stroke="#0D0D0D" stroke-width="3"/>
+                <text x="402" y="80" font-size="11" font-weight="700">CV</text>
+
+                <!-- Total Cost CT = CF + CV (Exact vertical shift of CV by -50px: starts at (45,185), inflection at (190,130), rises to (395,25)) -->
+                <path d="M 45 185 C 95 150, 145 138, 190 130 C 255 118, 330 85, 395 25" fill="none" stroke="#FF4F00" stroke-width="3.5"/>
+                <text x="368" y="40" fill="#FF4F00" font-size="11.5" font-weight="700">CT = CF + CV</text>
+
+                <!-- Inflection points on CV and CT -->
+                <circle cx="190" cy="180" r="5" fill="#0D0D0D"/>
+                <circle cx="190" cy="130" r="5.5" fill="#FF4F00" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="198" y="124" font-size="9.5" font-weight="700">Inflexión de CT y CV</text>
+                <text x="115" y="220" font-size="9.5" font-weight="700" text-anchor="middle">Tasa Decreciente</text>
+                <text x="305" y="220" font-size="9.5" font-weight="700" text-anchor="middle">Tasa Creciente (LRMD)</text>
+              </g>
+
+              <!-- Bottom-Right: CMg, CMeT, CMeV, CMeF -->
+              <g transform="translate(515, 305)">
+                <rect x="0" y="0" width="470" height="275" fill="url(#grid2)" stroke="#0D0D0D" stroke-width="1.5"/>
+                <rect x="0" y="0" width="470" height="24" fill="#FF4F00"/>
+                <text x="235" y="16" fill="#0D0D0D" font-size="10.5" font-weight="700" text-anchor="middle">2B · COSTOS UNITARIOS (CMg, CMeT, CMeV, CMeF) · PARÁBOLAS EN "U"</text>
+                <line x1="45" y1="235" x2="445" y2="235" stroke="#0D0D0D" stroke-width="2"/>
+                <line x1="45" y1="35" x2="45" y2="235" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="38" y="48" font-size="10" font-weight="700" text-anchor="end">$/u</text>
+                <text x="445" y="252" font-size="10.5" font-weight="700" text-anchor="end">CANTIDAD (Q)</text>
+
+                <!-- Guides from Min CMg (x=190) and Min CMeV (x=275) -->
+                <line x1="190" y1="24" x2="190" y2="235" stroke="#FF4F00" stroke-width="1.5" stroke-dasharray="4,4"/>
+                <line x1="275" y1="24" x2="275" y2="235" stroke="#0D0D0D" stroke-width="1.5" stroke-dasharray="4,4"/>
+
+                <!-- CMeF (Asymptotic hyperbola) -->
+                <path d="M 65 95 C 110 175, 200 212, 425 226" fill="none" stroke="#383835" stroke-width="2" stroke-dasharray="4,4"/>
+                <text x="425" y="218" fill="#383835" font-size="10" font-weight="700" text-anchor="end">CMeF → 0</text>
+
+                <!-- CMeV (U-shape with minimum at x=275, y=155) -->
+                <path d="M 70 115 C 135 142, 215 155, 275 155 C 335 155, 385 130, 425 98" fill="none" stroke="#0D0D0D" stroke-width="3"/>
+                <text x="430" y="102" font-size="10.5" font-weight="700">CMeV</text>
+
+                <!-- CMeT = CMeV + CMeF (U-shape above CMeV, wide gap on left, asymptotic to CMeV on right, minimum at x=325, y=118) -->
+                <path d="M 70 50 C 145 100, 255 118, 325 118 C 365 118, 398 100, 425 80" fill="none" stroke="#0D0D0D" stroke-width="3.5"/>
+                <text x="430" y="80" font-size="10.5" font-weight="700">CMeT</text>
+
+                <!-- CMg (Safety Orange U-shape: reaches minimum at x=190, y=185; cuts CMeV at its minimum (275,155); cuts CMeT at its minimum (325,118); rises steeply to (385,42)) -->
+                <path d="M 75 120 C 120 165, 155 185, 190 185 C 225 185, 250 170, 275 155 C 300 140, 312 128, 325 118 C 350 96, 370 68, 388 40" fill="none" stroke="#FF4F00" stroke-width="3.5"/>
+                <text x="392" y="45" fill="#FF4F00" font-size="11.5" font-weight="700">CMg</text>
+
+                <!-- Key Points -->
+                <!-- Min CMg -->
+                <circle cx="190" cy="185" r="6" fill="#FF4F00" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="190" y="203" font-size="9" font-weight="700" text-anchor="middle">MÍN CMg (Inicia LRMD)</text>
+
+                <!-- Min CMeV -->
+                <circle cx="275" cy="155" r="6" fill="#0D0D0D"/>
+                <text x="275" y="172" font-size="9" font-weight="700" text-anchor="middle">MÍN CMeV (Inicia Zona II)</text>
+
+                <!-- Min CMeT -->
+                <circle cx="325" cy="118" r="6" fill="#FAF9F6" stroke="#0D0D0D" stroke-width="2.5"/>
+                <text x="345" y="133" font-size="9" font-weight="700">MÍN CMeT</text>
+              </g>
+            </svg>
+          </div>
+          <div class="sch-foot">
+            <span>MÁX PMg<sub>L</sub> (A) ⇔ MÍN CMg (INICIA LEY DE RENDIMIENTOS MARGINALES DECRECIENTES)</span>
+            <span>MÁX PMe<sub>L</sub> (C) ⇔ MÍN CMeV (INICIA ZONA ECONÓMICA / PUNTO DE CIERRE)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Key Mirror Rules from Video 1 -->
+      <div class="s4 callout" data-k="SIMETRÍA 01 // PMg_L ↔ CMg">
+        <h4 class="h4">¿Por qué cuando PMg<sub>L</sub> sube, el CMg baja?</h4>
+        <p class="small" style="margin:0">
+          Cuando los trabajadores que se incorporan al principio son cada vez más productivos (\(\uparrow PMg_L\)), producir unidades adicionales requiere cada vez menos esfuerzo salarial por unidad (\(\downarrow CMg\)). Cuando \(PMg_L\) alcanza su <strong>máximo (Punto A)</strong>, el \(CMg\) toca su <strong>mínimo</strong>. Apenas comienza la <strong>Ley de Rendimientos Marginales Decrecientes</strong> (\(\downarrow PMg_L\)), producir unidades extra cuesta cada vez más (\(\uparrow CMg\)).
+        </p>
+      </div>
+
+      <div class="s4 callout" data-k="SIMETRÍA 02 // PMe_L ↔ CMeV">
+        <h4 class="h4">¿Por qué cuando PMe<sub>L</sub> es máxima, el CMeV es mínimo?</h4>
+        <p class="small" style="margin:0">
+          Dado que \(CMeV = \frac{CV}{Q} = \frac{w \cdot L}{Q} = \frac{w}{PMe_L}\), el Costo Medio Variable es inversamente proporcional a la Productividad Media del Trabajo. Cuando los empleados son en promedio más productivos (\(\uparrow PMe_L\)), el costo variable promedio cae (\(\downarrow CMeV\)). En el <strong>Punto C (Máximo de \(PMe_L\))</strong> se alcanza el <strong>Mínimo del \(CMeV\)</strong>, donde nace la <strong>Zona Económica de Producción</strong> (Punto de Cierre).
+        </p>
+      </div>
+
+      <div class="s4 callout" data-k="GEOMETRÍA // CMeT VS. CMeV">
+        <h4 class="h4">¿Por qué CMeT y CMeV se acercan al crecer Q?</h4>
+        <p class="small" style="margin:0">
+          La distancia vertical entre \(CMeT\) y \(CMeV\) es exactamente el Costo Medio Fijo (\(CMeF = CMeT - CMeV\)). Para niveles bajos de producción, el costo fijo (\(\$50\)) repartido entre pocas unidades es muy alto (curvas muy separadas). Al producir miles de unidades, los \(\$50\) se diluyen (\(\frac{50}{Q} \to 0\)) y casi todo el costo unitario pasa a ser puramente variable.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 06 · COSTOS DE LARGO PLAZO, TAMAÑO DE PLANTA Y ENVOLVENTE
+     ===================================================================== -->
+<section id="s06">
+  <div class="wrap">
+    <div class="g12 shead">
+      <div class="s3"><span class="code o">SEC-06</span></div>
+      <div class="s6"><span class="eyebrow">Planificación de Escala · Curva Envolvente CMeLP · Economías y Deseconomías de Escala</span></div>
+      <div class="s3 right"><span class="code">VID · Fx9BIEkLldY [II]</span></div>
+    </div>
+
+    <div class="g12">
+      <h2 class="h2 s9">Costos de Largo Plazo y Elección del Tamaño de Planta</h2>
+      <div class="s3 right" style="align-self:end"><span class="tag o">PILAR 04 // COSTOS LP</span></div>
+
+      <p class="body s8">
+        En el largo plazo no existen factores fijos ni costos fijos: la empresa puede modificar incluso su <strong>Tamaño de Planta</strong> (construir un local más grande o más chico, instalar más o menos maquinarias junto con su dotación de personal). Cada tamaño de planta (\(1, 2, 3, 4, 5\)) posee su propia curva de Costo Medio Total de Corto Plazo (\(CMeT_1, CMeT_2, \dots, CMeT_5\)). La posición de estas curvas a medida que la empresa crece depende directamente de los <strong>Rendimientos a Escala</strong> de su función de producción.
+      </p>
+      <div class="s4"></div>
+
+      <!-- 3 Scale Regimes -->
+      <div class="s4 callout" data-k="FASE 01 // ECONOMÍAS DE ESCALA">
+        <h3 class="h3">Rendimientos Crecientes → Costos Medios Decrecientes</h3>
+        <p class="small" style="margin-top:8px">
+          Si al aumentar todos los factores (\(K\) y \(L\)) en un \(10\%\), la producción crece en mayor proporción (ej. \(20\%\) o \(30\%\), <strong>Rendimientos Crecientes a Escala</strong>), visto desde el lado de los costos las curvas de costo medio de las plantas más grandes se desplazan <strong>hacia abajo</strong> (\(CMeT_1 \to CMeT_2 \to CMeT_3\)). Se dice que la empresa experimenta <strong>Economías de Escala</strong>.
+        </p>
+      </div>
+
+      <div class="s4 callout" data-k="FASE 02 // DESECONOMÍAS DE ESCALA">
+        <h3 class="h3">Rendimientos Decrecientes → Costos Medios Crecientes</h3>
+        <p class="small" style="margin-top:8px">
+          Si al seguir ampliando la empresa (Plantas 4 y 5) el aumento de todos los factores genera un incremento de la producción en <strong>menor proporción</strong> (<strong>Rendimientos Decrecientes a Escala</strong> por complejidades de gestión o coordinación), las curvas de costo medio comienzan a desplazarse <strong>hacia arriba</strong> (\(CMeT_3 \to CMeT_4 \to CMeT_5\)). La empresa entra en <strong>Deseconomías de Escala</strong>.
+        </p>
+      </div>
+
+      <div class="s4 callout" data-k="CASO ESPECIAL // ESCALA CONSTANTE">
+        <h3 class="h3">Rendimientos Constantes → Mínimos a Igual Altura</h3>
+        <p class="small" style="margin-top:8px">
+          Si la empresa presenta <strong>Rendimientos Constantes a Escala</strong> en todo su recorrido, al pasar de la Planta 1 a la 2, 3, 4 y 5 las curvas \(CMeT\) se desplazan hacia la derecha (mayor capacidad productiva) pero <strong>sus puntos mínimos quedan todos exactamente a la misma altura</strong>. Visto desde los costos, se denomina <strong>Economías de Escala Constantes</strong>.
+        </p>
+      </div>
+
+      <!-- FIG-06: LONG-RUN ENVELOPE CURVE (U-SHAPED vs HORIZONTAL) -->
+      <div class="s12" style="margin-top:calc(var(--u)*3)">
+        <div class="schematic">
+          <div class="sch-head">
+            <span>FIG-06 // CURVA DE COSTO MEDIO DE LARGO PLAZO (CMeLP) COMO ENVOLVENTE DE LAS PLANTAS DE CORTO PLAZO</span>
+            <span class="o">5 PLANTAS DISCRETAS VS. INFINITOS TAMAÑOS DE PLANTA</span>
+          </div>
+          <div class="sch-body">
+            <svg viewBox="0 0 1000 390" role="img" aria-label="Comparación de Costo Medio de Largo Plazo en forma de U con Economías y Deseconomías de Escala vs Línea Recta Horizontal bajo Rendimientos Constantes">
+              <defs>
+                <pattern id="grid3" width="25" height="25" patternUnits="userSpaceOnUse">
+                  <path d="M 25 0 L 0 0 0 25" fill="none" stroke="#E5E2D9" stroke-width="1"/>
+                </pattern>
+              </defs>
+
+              <!-- PANEL A: U-SHAPED LRAC (ECONOMIES & DISECONOMIES OF SCALE + Q1 / Q2 CASE) -->
+              <g transform="translate(15, 15)">
+                <rect x="0" y="0" width="585" height="355" fill="url(#grid3)" stroke="#0D0D0D" stroke-width="1.5"/>
+                <rect x="0" y="0" width="585" height="24" fill="#0D0D0D"/>
+                <text x="292" y="16" fill="#FAF9F6" font-size="10.5" font-weight="700" text-anchor="middle">A · CMeLP EN "U": ECONOMÍAS Y DESECONOMÍAS DE ESCALA (CASO Q₁ vs. Q₂)</text>
+                <!-- Axes -->
+                <line x1="45" y1="305" x2="565" y2="305" stroke="#0D0D0D" stroke-width="2"/>
+                <line x1="45" y1="35" x2="45" y2="305" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="36" y="48" font-size="10.5" font-weight="700" text-anchor="end">$/u</text>
+                <text x="565" y="322" font-size="10.5" font-weight="700" text-anchor="end">CANTIDAD (Q)</text>
+
+                <!-- 5 Short-Run Plant Parabolas (CMeT_1 to CMeT_5) -->
+                <!-- Plant 1: center x=125, min y=185 -->
+                <path d="M 75 95 Q 125 275, 175 95" fill="none" stroke="#383835" stroke-width="2"/>
+                <text x="125" y="88" font-size="9.5" font-weight="700" text-anchor="middle">CMeT₁</text>
+
+                <!-- Plant 2: center x=210, min y=220 -->
+                <path d="M 150 115 Q 210 325, 270 115" fill="none" stroke="#0D0D0D" stroke-width="2.2"/>
+                <text x="210" y="108" font-size="9.5" font-weight="700" text-anchor="middle">CMeT₂</text>
+
+                <!-- Plant 3 (Optimal Minimum Scale): center x=305, min y=250 -->
+                <path d="M 235 130 Q 305 370, 375 130" fill="none" stroke="#0D0D0D" stroke-width="2.5"/>
+                <text x="305" y="122" font-size="10" font-weight="700" text-anchor="middle">CMeT₃</text>
+
+                <!-- Plant 4: center x=400, min y=220 -->
+                <path d="M 340 115 Q 400 325, 460 115" fill="none" stroke="#383835" stroke-width="2"/>
+                <text x="400" y="108" font-size="9.5" font-weight="700" text-anchor="middle">CMeT₄</text>
+
+                <!-- Plant 5: center x=485, min y=185 -->
+                <path d="M 435 95 Q 485 275, 535 95" fill="none" stroke="#383835" stroke-width="2"/>
+                <text x="485" y="88" font-size="9.5" font-weight="700" text-anchor="middle">CMeT₅</text>
+
+                <!-- Smooth Long-Run Envelope CMeLP (Infinitos tamaños de planta) -->
+                <path d="M 70 120 C 145 245, 235 256, 305 256 C 375 256, 465 245, 540 120"
+                      fill="none" stroke="#FF4F00" stroke-width="4"/>
+                <text x="530" y="165" fill="#FF4F00" font-size="11" font-weight="700" text-anchor="end">CMeLP (Envolvente ∞ plantas)</text>
+
+                <!-- Guides for Q1 (x=305) and Q2 (x=242) -->
+                <!-- Q1 at x=305: Plant 3 is optimal (y=250), Plant 2 is too small (y=158) -->
+                <line x1="305" y1="130" x2="305" y2="305" stroke="#0D0D0D" stroke-width="1.2" stroke-dasharray="3,3"/>
+                <circle cx="305" cy="250" r="5.5" fill="#FF4F00" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="305" y="320" font-size="10" font-weight="700" text-anchor="middle">Q₁</text>
+
+                <!-- Q2 at x=242: Demanda cae a Q2. En CP atrapado en Planta 3 (y=156, caro) vs LP ajusta a Planta 2 (y=205, barato) -->
+                <line x1="242" y1="145" x2="242" y2="305" stroke="#FF4F00" stroke-width="1.5" stroke-dasharray="4,3"/>
+                <circle cx="242" cy="154" r="5" fill="#FAF9F6" stroke="#0D0D0D" stroke-width="2.5"/>
+                <circle cx="242" cy="206" r="5.5" fill="#FF4F00" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="242" y="320" fill="#FF4F00" font-size="10" font-weight="700" text-anchor="middle">Q₂</text>
+                <text x="172" y="152" font-size="8.5" font-weight="700">CP en Planta 3 (Sobredim.)</text>
+                <text x="165" y="212" fill="#FF4F00" font-size="8.5" font-weight="700">LP en Planta 2 (Óptimo)</text>
+
+                <!-- Bottom scale banners -->
+                <text x="175" y="342" font-size="9.5" font-weight="700" text-anchor="middle">↙ ECONOMÍAS DE ESCALA (Rend. Crecientes)</text>
+                <text x="440" y="342" font-size="9.5" font-weight="700" text-anchor="middle">↘ DESECONOMÍAS DE ESCALA (Rend. Decrecientes)</text>
+              </g>
+
+              <!-- PANEL B: HORIZONTAL LRAC (CONSTANT RETURNS TO SCALE) -->
+              <g transform="translate(615, 15)">
+                <rect x="0" y="0" width="370" height="355" fill="url(#grid3)" stroke="#0D0D0D" stroke-width="1.5"/>
+                <rect x="0" y="0" width="370" height="24" fill="#0D0D0D"/>
+                <text x="185" y="16" fill="#FAF9F6" font-size="10.5" font-weight="700" text-anchor="middle">B · RENDIMIENTOS CONSTANTES A ESCALA</text>
+                <!-- Axes -->
+                <line x1="40" y1="305" x2="350" y2="305" stroke="#0D0D0D" stroke-width="2"/>
+                <line x1="40" y1="35" x2="40" y2="305" stroke="#0D0D0D" stroke-width="2"/>
+                <text x="32" y="48" font-size="10.5" font-weight="700" text-anchor="end">$/u</text>
+                <text x="350" y="322" font-size="10.5" font-weight="700" text-anchor="end">CANTIDAD (Q)</text>
+
+                <!-- 5 Short-Run Parabolas all with minimum at y=215 -->
+                <path d="M 55 115 Q 95 315, 135 115" fill="none" stroke="#383835" stroke-width="2"/>
+                <path d="M 105 115 Q 145 315, 185 115" fill="none" stroke="#383835" stroke-width="2"/>
+                <path d="M 155 115 Q 195 315, 235 115" fill="none" stroke="#383835" stroke-width="2"/>
+                <path d="M 205 115 Q 245 315, 285 115" fill="none" stroke="#383835" stroke-width="2"/>
+                <path d="M 255 115 Q 295 315, 335 115" fill="none" stroke="#383835" stroke-width="2"/>
+
+                <text x="95" y="106" font-size="8.5" font-weight="700" text-anchor="middle">CMeT₁</text>
+                <text x="145" y="106" font-size="8.5" font-weight="700" text-anchor="middle">CMeT₂</text>
+                <text x="195" y="106" font-size="8.5" font-weight="700" text-anchor="middle">CMeT₃</text>
+                <text x="245" y="106" font-size="8.5" font-weight="700" text-anchor="middle">CMeT₄</text>
+                <text x="295" y="106" font-size="8.5" font-weight="700" text-anchor="middle">CMeT₅</text>
+
+                <!-- Horizontal Straight Line CMeLP at y=215 -->
+                <line x1="40" y1="215" x2="345" y2="215" stroke="#FF4F00" stroke-width="4"/>
+                <circle cx="95" cy="215" r="4.5" fill="#FF4F00" stroke="#0D0D0D" stroke-width="1.5"/>
+                <circle cx="145" cy="215" r="4.5" fill="#FF4F00" stroke="#0D0D0D" stroke-width="1.5"/>
+                <circle cx="195" cy="215" r="4.5" fill="#FF4F00" stroke="#0D0D0D" stroke-width="1.5"/>
+                <circle cx="245" cy="215" r="4.5" fill="#FF4F00" stroke="#0D0D0D" stroke-width="1.5"/>
+                <circle cx="295" cy="215" r="4.5" fill="#FF4F00" stroke="#0D0D0D" stroke-width="1.5"/>
+
+                <rect x="65" y="232" width="260" height="24" fill="#0D0D0D"/>
+                <text x="195" y="248" fill="#FAF9F6" font-size="9.5" font-weight="700" text-anchor="middle">CMeLP = RECTA HORIZONTAL (∞ PLANTAS)</text>
+
+                <text x="185" y="342" font-size="9" font-weight="700" text-anchor="middle">ECONOMÍAS DE ESCALA CONSTANTES</text>
+              </g>
+            </svg>
+          </div>
+          <div class="sch-foot">
+            <span>EN EL CORTO PLAZO PODÉS ERRARLE AL TAMAÑO DE PLANTA (POR ESTUDIO DE MERCADO FALLIDO)</span>
+            <span>EN EL LARGO PLAZO NUNCA LE ERRÁS: ADAPTÁS LA PLANTA A CADA NIVEL DE Q</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Case Explanation: Q1 vs Q2 Market Study Error + SIM-03 -->
+      <div class="s12" style="margin-top:calc(var(--u)*3)">
+        <div class="callout ink" data-k="ANÁLISIS OPERATIVO DEL VIDEO // EL ERROR DEL ESTUDIO DE MERCADO (Q₁ VS. Q₂)">
+          <h3 class="h3">Por qué en el Corto Plazo podés errarle al tamaño de planta, pero en el Largo Plazo no</h3>
+          <div class="g12" style="margin-top:12px">
+            <div class="s4">
+              <h4 class="h4" style="color:var(--signal)">1. Meta original Q<sub>1</sub>: Planta 3 vs. Planta 2</h4>
+              <p class="small" style="margin:0;color:#D8D6CF">
+                Si el estudio de mercado antes de abrir indica que habrá que abastecer \(Q_1\) unidades, el tamaño óptimo es la <strong>Planta 3</strong> (\(CMeT_3\) mínimo). Construir la <strong>Planta 2</strong> sería un error por <strong>planta chica</strong>: para producir \(Q_1\) habría que sobreexigir las máquinas todo el día (alto costo de mantenimiento y roturas) y pagar costosas horas extras al personal.
+              </p>
+            </div>
+            <div class="s4">
+              <h4 class="h4" style="color:var(--signal)">2. Cae la demanda a Q<sub>2</sub> (Rigidez de CP)</h4>
+              <p class="small" style="margin:0;color:#D8D6CF">
+                La empresa construyó la Planta 3, pero el estudio de mercado falló y los clientes demandan sólo \(Q_2 < Q_1\). Para no acumular stock invendido, la empresa frena la producción a \(Q_2\). En el <strong>Corto Plazo</strong> está atrapada en la <strong>Planta 3</strong>: le queda gigante (paga un alquiler enorme y tiene demasiadas máquinas ociosas para producir tan poco), sufriendo un costo medio altísimo.
+              </p>
+            </div>
+            <div class="s4">
+              <h4 class="h4" style="color:var(--signal)">3. Ajuste de Largo Plazo (Envolvente)</h4>
+              <p class="small" style="margin:0;color:#D8D6CF">
+                En el <strong>Largo Plazo</strong>, la empresa tiene tiempo suficiente para mudar el local, vender máquinas excedentes y redimensionarse a la <strong>Planta 2</strong>, que es la planta ideal para \(Q_2\). Por eso la curva de <strong>Costo Medio de Largo Plazo (\(CMeLP\))</strong> es la <strong>envolvente inferior</strong> de todas las curvas \(CMeT\) de corto plazo.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE SIMULATOR SIM-03: PLANT SIZE & ENVELOPE -->
+      <div class="s12" style="margin-top:calc(var(--u)*3)">
+        <div class="sim" id="sim03">
+          <div class="top">
+            <span class="code">SIM-03 · SIMULADOR DE TAMAÑO DE PLANTA Y ENVOLVENTE DE LARGO PLAZO (5 PLANTAS)</span>
+            <span class="code" id="sim3Badge" style="background:var(--signal);color:var(--ink);padding:2px 8px">PLANTA ÓPTIMA LP: PLANTA 3</span>
+          </div>
+          <div class="ctrl">
+            <div>
+              <label class="eyebrow" for="s3Q">Volumen de Producción Requerido (\(Q\))</label>
+              <div class="range">
+                <input type="range" id="s3Q" min="10" max="110" step="2" value="60">
+                <output id="s3QOut" for="s3Q">60</output>
+              </div>
+            </div>
+            <div>
+              <span class="eyebrow">Planta Instalada en Corto Plazo</span>
+              <div class="seg" style="margin-top:10px">
+                <button type="button" class="plBtn" data-p="1" aria-pressed="false">P1</button>
+                <button type="button" class="plBtn" data-p="2" aria-pressed="false">P2</button>
+                <button type="button" class="plBtn" data-p="3" aria-pressed="true">P3</button>
+                <button type="button" class="plBtn" data-p="4" aria-pressed="false">P4</button>
+                <button type="button" class="plBtn" data-p="5" aria-pressed="false">P5</button>
+              </div>
+            </div>
+            <div>
+              <span class="eyebrow">Régimen de Rendimientos a Escala</span>
+              <div class="seg" style="margin-top:10px">
+                <button type="button" id="scU" aria-pressed="true">En "U" (Econ/Desecon)</button>
+                <button type="button" id="scC" aria-pressed="false">Constantes (Recta)</button>
+              </div>
+            </div>
+          </div>
+          <div class="out">
+            <div>
+              <div class="eyebrow">CMeT en Planta Fija (CP)</div>
+              <div class="v num" id="s3CostSR">$ 40,0</div>
+              <div class="small" style="margin-top:4px" id="s3PlantSR">Operando en Planta 3</div>
+            </div>
+            <div>
+              <div class="eyebrow">CMeLP Óptimo (Envolvente)</div>
+              <div class="v o num" id="s3CostLR">$ 40,0</div>
+              <div class="small" style="margin-top:4px" id="s3PlantLR">Planta ideal LP: Planta 3</div>
+            </div>
+            <div>
+              <div class="eyebrow">Sobrecosto por Rigidez CP</div>
+              <div class="v num" id="s3Penalty">$ 0,0</div>
+              <div class="small" style="margin-top:4px" id="s3PenPct">0% de sobrecosto unitario</div>
+            </div>
+            <div>
+              <div class="eyebrow">Fase de Escala en LP</div>
+              <div class="v" id="s3Phase" style="font-size:clamp(20px,13cqi,32px)">ESCALA ÓPTIMA</div>
+              <div class="small" style="margin-top:4px" id="s3PhaseSub">Mínimo de la curva CMeLP</div>
+            </div>
+          </div>
+          <div class="note" id="s3Note">
+            EN Q = 60 (Q₁ DEL VIDEO): La Planta 3 instalada en el corto plazo coincide exactamente con la planta óptima de largo plazo. El costo medio es el mínimo posible ($40,0/unidad) y no existe sobrecosto. Probá bajar Q a 38 (Q₂) manteniendo fija la Planta 3 para observar el sobrecosto por planta sobredimensionada.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     SECTION 07 · SÍNTESIS COMPARATIVA, FORMULARIO MAESTRO Y FUENTES
+     ===================================================================== -->
+<section id="s07">
+  <div class="wrap">
+    <div class="g12 shead">
+      <div class="s3"><span class="code o">SEC-07</span></div>
+      <div class="s6"><span class="eyebrow">Protocolo de Examen · Matriz Comparativa y Referencias de Cátedra</span></div>
+      <div class="s3 right"><span class="code">3 VIDEOS UADE</span></div>
+    </div>
+
+    <div class="g12">
+      <h2 class="h2 s9">Matriz de Diagnóstico Rápido y Fuentes</h2>
+      <div class="s3 right" style="align-self:end"><span class="tag">SÍNTESIS FINAL</span></div>
+
+      <div class="s12">
+        <div class="eyebrow" style="margin-bottom:8px">TAB-04 · MATRIZ DE DECISIÓN Y FORMULARIO DE EXAMEN (PRODUCCIÓN Y COSTOS EN CP Y LP)</div>
+        <div class="tbl">
+          <table>
+            <thead>
+              <tr>
+                <th>Dimensión / Pregunta de Examen</th>
+                <th>Corto Plazo (CP)</th>
+                <th>Largo Plazo (LP)</th>
+                <th>Condición Analítica / Fórmula Clave</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Criterio Económico de Plazo</b></td>
+                <td>Al menos 1 factor fijo (\(\bar{K}\))</td>
+                <td>Todos los factores variables (\(K, L\))</td>
+                <td>CP: \(Q = f(\bar{K}, L)\) · LP: \(Q = f(K, L)\)</td>
+              </tr>
+              <tr>
+                <td><b>Identificación en Función de Costos</b></td>
+                <td>Existe Costo Fijo (\(CF > 0\))</td>
+                <td>No existe Costo Fijo (\(CF = 0\))</td>
+                <td>CP: \(CT = CF + CV(Q)\) · LP: \(CT_{LP} = CV_{LP}(Q)\)</td>
+              </tr>
+              <tr class="hl">
+                <td><b>Inicio Ley Rend. Marg. Decrecientes</b></td>
+                <td>Punto A: Máx \(PMg_L\) \(\Leftrightarrow\) Mín \(CMg\)</td>
+                <td>No aplica (en LP rigen Rend. a Escala)</td>
+                <td>\(\frac{d(PMg_L)}{dL} = 0\) (Punto de inflexión de \(Q\) y de \(CV\))</td>
+              </tr>
+              <tr class="sub-hl">
+                <td><b>Inicio Zona Económica (Zona II)</b></td>
+                <td>Punto C: Máx \(PMe_L\) \(\Leftrightarrow\) Mín \(CMeV\)</td>
+                <td>Tangencia Isocuanta – Isocosto</td>
+                <td>\(\frac{d(PMe_L)}{dL} = 0\) ó \(PMg_L = PMe_L\) \(\Leftrightarrow\) \(CMg = CMeV\)</td>
+              </tr>
+              <tr>
+                <td><b>Máximo Técnico de Producción (CP)</b></td>
+                <td>Punto B: Máximo de \(Q\) (Fin Zona II)</td>
+                <td>Depende del presupuesto o meta</td>
+                <td>\(PMg_L = \frac{\partial Q}{\partial L} = 0\)</td>
+              </tr>
+              <tr>
+                <td><b>Equilibrio Óptimo en Largo Plazo</b></td>
+                <td>Ajuste rígido sólo vía trabajo \(L\)</td>
+                <td>Punto H: Tangencia Isocuanta / Isocosto</td>
+                <td>\(RMST_{K,L} = \frac{PMg_L}{PMg_K} = \frac{w}{r} \Longleftrightarrow \frac{PMg_L}{w} = \frac{PMg_K}{r}\)</td>
+              </tr>
+              <tr>
+                <td><b>Rendimientos Crecientes a Escala</b></td>
+                <td>—</td>
+                <td>Isocuantas se acercan · Economías de Escala</td>
+                <td>\(\uparrow (K,L)\text{ en }\lambda\% \implies \uparrow Q > \lambda\% \implies \downarrow CMeLP\)</td>
+              </tr>
+              <tr>
+                <td><b>Rendimientos Constantes a Escala</b></td>
+                <td>—</td>
+                <td>Isocuantas equidistantes · Escala Constante</td>
+                <td>\(\uparrow (K,L)\text{ en }\lambda\% \implies \uparrow Q = \lambda\% \implies CMeLP = \text{recta horiz.}\)</td>
+              </tr>
+              <tr>
+                <td><b>Rendimientos Decrecientes a Escala</b></td>
+                <td>—</td>
+                <td>Isocuantas se separan · Deseconomías</td>
+                <td>\(\uparrow (K,L)\text{ en }\lambda\% \implies \uparrow Q < \lambda\% \implies \uparrow CMeLP\)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 3 Source Videos Cards -->
+      <div class="s4 callout" data-k="FUENTE 01 // VIDEO 3t-N2QduAWQ" style="margin-top:calc(var(--u)*3)">
+        <h3 class="h3">Producción de Corto Plazo</h3>
+        <p class="small" style="margin:8px 0">
+          <strong>Autor:</strong> Lic. Maximiliano López (Depto. de Economía y Finanzas, UADE).<br>
+          <strong>Duración:</strong> 41:31 min.<br>
+          <strong>Temas:</strong> Distinción CP/LP, ejemplo de la pizzería, tabla de \(Q, PMe_L, PMg_L\), Puntos A, B y C, Ley de Rendimientos Marginales Decrecientes, ejemplo de notas del curso, Zonas I, II y III, y ejercicio numérico con \(Q = -\frac{2}{3}L^3 + \frac{1}{2}KL^2\).
+        </p>
+        <a href="https://www.youtube.com/watch?v=3t-N2QduAWQ" target="_blank" rel="noopener" class="tag o" style="text-decoration:none;margin-top:8px">ABRIR VIDEO EN YOUTUBE ↗</a>
+      </div>
+
+      <div class="s4 callout" data-k="FUENTE 02 // VIDEO ADBuWgoNOuc" style="margin-top:calc(var(--u)*3)">
+        <h3 class="h3">Producción de Largo Plazo</h3>
+        <p class="small" style="margin:8px 0">
+          <strong>Autor:</strong> Lic. Maximiliano López (Depto. de Economía y Finanzas, UADE).<br>
+          <strong>Duración:</strong> 70:00 min.<br>
+          <strong>Temas:</strong> Producción con dos insumos variables, Isocuantas y sus propiedades, \(RMST_{K,L}\), sustitutos y complementarios perfectos, intensidad de factores, Isocostos y sus rotaciones, equilibrio dual, ajuste CP vs. LP, sendero de expansión, rendimientos a escala y ejercicios con \(Q = 100KL\).
+        </p>
+        <a href="https://www.youtube.com/watch?v=ADBuWgoNOuc" target="_blank" rel="noopener" class="tag o" style="text-decoration:none;margin-top:8px">ABRIR VIDEO EN YOUTUBE ↗</a>
+      </div>
+
+      <div class="s4 callout" data-k="FUENTE 03 // VIDEO Fx9BIEkLldY" style="margin-top:calc(var(--u)*3)">
+        <h3 class="h3">Costos de Corto y Largo Plazo</h3>
+        <p class="small" style="margin:8px 0">
+          <strong>Autor:</strong> Lic. Maximiliano López (Depto. de Economía y Finanzas, UADE).<br>
+          <strong>Duración:</strong> 28:21 min.<br>
+          <strong>Temas:</strong> Tabla y curvas de \(CF, CV, CT, CMeF, CMeV, CMeT, CMg\), relación espejo entre curvas de producción y curvas de costos de corto plazo, elección entre 5 tamaños de planta, error de estimación \(Q_1\) vs. \(Q_2\), curva envolvente \(CMeLP\) en "U" y horizontal.
+        </p>
+        <a href="https://www.youtube.com/watch?v=Fx9BIEkLldY" target="_blank" rel="noopener" class="tag o" style="text-decoration:none;margin-top:8px">ABRIR VIDEO EN YOUTUBE ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="wrap">
+    <div class="cross" aria-hidden="true">
+      <span class="c1"></span><span class="c7"></span><span class="c13"></span>
+    </div>
+    <div class="g12" style="padding-block:calc(var(--u)*3)">
+      <div class="s8">
+        <div class="eyebrow" style="margin-bottom:8px">SISTEMA DE DOCUMENTACIÓN TÉCNICA · MICROECONOMÍA</div>
+        <p class="footer-sig">PRODUCCIÓN &amp; COSTOS // CP·LP</p>
+        <p class="small" style="margin-top:12px;max-width:68ch">
+          Elaborado íntegramente sobre la base conceptual, algebraica y gráfica de los videos de cátedra del Lic. Maximiliano López (Departamento de Economía y Finanzas · Universidad Argentina de la Empresa - UADE).
+        </p>
+      </div>
+      <div class="s4 right" style="align-self:end">
+        <div class="foot-meta">
+          DOC ID: SYS-MICRO-02<br>
+          ESTÉTICA: SWISS GRID / DEFENSE SPEC<br>
+          ESTADO: VERIFICADO · RESPONSIVO
+        </div>
+        <div style="margin-top:12px"><span class="tag o">DOSSIER COMPLETO</span></div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+</div>
+
+<!-- ================= INTERACTIVE SIMULATORS & SCROLLSPY SCRIPT ================= -->
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function fmt(n, dec){
+    return n.toLocaleString('es-AR', {minimumFractionDigits: dec, maximumFractionDigits: dec});
+  }
+
+  /* -----------------------------------------------------------------------
+     SIM-01: SHORT-RUN PRODUCTION FUNCTION Q = -2/3 * L^3 + 1/2 * K * L^2
+     ----------------------------------------------------------------------- */
+  var s1 = { L: 37.5, K: 100 };
+  function updateSim1(){
+    var L = s1.L, K = s1.K;
+    var Q = (-2/3)*Math.pow(L,3) + 0.5*K*Math.pow(L,2);
+    if (Q < 0) Q = 0;
+    var PMe = L > 0 ? (-2/3)*Math.pow(L,2) + 0.5*K*L : 0;
+    var PMg = -2*Math.pow(L,2) + K*L;
+
+    var LA = K / 4;          // Max PMg = inflection
+    var LC = (3 * K) / 8;    // Max PMe = start Zone II
+    var LB = K / 2;          // Max Q (PMg = 0)
+    var QMax = (-2/3)*Math.pow(LB,3) + 0.5*K*Math.pow(LB,2);
+
+    $('s1LOut').textContent = fmt(L, 1);
+    $('s1KOut').textContent = fmt(K, 0);
+    $('s1Q').textContent = fmt(Q, 0);
+    $('s1QMaxRef').textContent = 'Máx Técnico: ' + fmt(QMax, 0) + ' (en L=' + fmt(LB, 1) + ')';
+    $('s1PMe').textContent = fmt(Math.max(0, PMe), 1);
+    $('s1PMeRef').textContent = 'Máx PMe en L = ' + fmt(LC, 1);
+    $('s1PMg').textContent = fmt(PMg, 1);
+    $('s1PMgRef').textContent = 'Máx PMg en L = ' + fmt(LA, 1);
+
+    var zone = '', badge = '', narrative = '';
+    if (L === 0){
+      zone = 'ORIGEN';
+      badge = 'L = 0 · SIN PRODUCCIÓN';
+      narrative = 'Con L = 0 trabajadores, el factor fijo K̄ = ' + K + ' no produce ninguna unidad por sí solo (Q = 0).';
+    } else if (L < LC){
+      zone = 'ZONA I';
+      badge = 'ZONA I · PMe CRECIENTE (SUBUTILIZACIÓN DE K̄)';
+      if (L < LA){
+        narrative = 'EN ZONA I (Tramo antes del Punto A, L < ' + fmt(LA,1) + '): La Productividad Marginal es CRECIENTE y Q crece a tasa creciente por división del trabajo y mejor uso del capital.';
+      } else if (Math.abs(L - LA) < 0.01){
+        narrative = 'EN PUNTO A (L = ' + fmt(LA,1) + '): Máximo de la Productividad Marginal (' + fmt(PMg,1) + ') y Punto de Inflexión de Q. Exactamente aquí comienza la Ley de Rendimientos Marginales Decrecientes.';
+      } else {
+        narrative = 'EN ZONA I (Entre Punto A y Punto C): Ya rige la Ley de Rendimientos Marginales Decrecientes (PMg cae), pero como PMg (' + fmt(PMg,1) + ') > PMe (' + fmt(PMe,1) + '), la Productividad Media sigue subiendo.';
+      }
+    } else if (L <= LB){
+      zone = 'ZONA II';
+      badge = 'ZONA II · ZONA ECONÓMICA DE PRODUCCIÓN';
+      if (Math.abs(L - LC) < 0.01){
+        narrative = 'EN PUNTO C (L = ' + fmt(LC,1) + '): La Productividad Marginal corta a la Productividad Media en su punto máximo (' + fmt(PMe,1) + '). Aquí comienza la Zona Económica de Producción (Zona II).';
+      } else if (Math.abs(L - LB) < 0.01){
+        narrative = 'EN PUNTO B (L = ' + fmt(LB,1) + '): La Productividad Marginal llega a CERO (PMg = 0) y se alcanza el Máximo Nivel de Producción Total (Q = ' + fmt(Q,0) + '). Fin de la Zona II.';
+      } else {
+        narrative = 'EN ZONA II (ZONA ECONÓMICA, entre L = ' + fmt(LC,1) + ' y L = ' + fmt(LB,1) + '): Tanto PMe como PMg decrecen pero son positivas. Aquí adentro se ubicará el óptimo económico de contratación.';
+      }
+    } else {
+      zone = 'ZONA III';
+      badge = 'ZONA III · SATURACIÓN (PMg < 0 · IRRACIONAL)';
+      narrative = 'EN ZONA III (L > ' + fmt(LB,1) + '): La Productividad Marginal es NEGATIVA (' + fmt(PMg,1) + '). Hay exceso de trabajadores sobre el mismo capital fijo: se molestan y cae el Producto Total.';
+    }
+
+    $('s1Zone').textContent = zone;
+    $('sim1Badge').textContent = badge;
+    $('s1Lrmd').textContent = L >= LA ? 'LRMD: ACTIVA (L ≥ ' + fmt(LA,1) + ')' : 'LRMD: INACTIVA (L < ' + fmt(LA,1) + ')';
+    $('s1Narrative').textContent = narrative;
+
+    $('btn1A').setAttribute('aria-pressed', Math.abs(L - LA) < 0.01);
+    $('btn1C').setAttribute('aria-pressed', Math.abs(L - LC) < 0.01);
+    $('btn1B').setAttribute('aria-pressed', Math.abs(L - LB) < 0.01);
+  }
+
+  $('s1L').addEventListener('input', function(e){ s1.L = parseFloat(e.target.value); updateSim1(); });
+  $('s1K').addEventListener('input', function(e){
+    s1.K = parseFloat(e.target.value);
+    updateSim1();
+  });
+  $('btn1A').addEventListener('click', function(){ s1.L = s1.K / 4; $('s1L').value = s1.L; updateSim1(); });
+  $('btn1C').addEventListener('click', function(){ s1.L = (3 * s1.K) / 8; $('s1L').value = s1.L; updateSim1(); });
+  $('btn1B').addEventListener('click', function(){ s1.L = s1.K / 2; $('s1L').value = s1.L; updateSim1(); });
+  updateSim1();
+
+  /* -----------------------------------------------------------------------
+     SIM-02: LONG-RUN DUAL EQUILIBRIUM Q = 100 * K * L
+     ----------------------------------------------------------------------- */
+  var s2 = { mode: 'maxQ', val: 1000, w: 10, r: 20 };
+  function updateSim2(){
+    var ratio = s2.r / s2.w; // Since K/L = w/r => L = (r/w)*K
+    var K = 0, L = 0, Q = 0, CT = 0;
+    if (s2.mode === 'maxQ'){
+      CT = s2.val;
+      // CT = r*K + w*L = r*K + w*(r/w)*K = 2*r*K => K = CT / (2*r)
+      K = CT / (2 * s2.r);
+      L = CT / (2 * s2.w);
+      Q = 100 * K * L;
+      $('s2TargetLab').textContent = 'Presupuesto Costo Total (CT $)';
+      $('s2TargetOut').textContent = '$ ' + fmt(CT, 0);
+      $('s2ResLab').textContent = 'Producción Máxima (Q*)';
+      $('s2Res').textContent = fmt(Q, 0) + ' u.';
+      $('sim2State').textContent = 'MODO 1: MAXIMIZAR Q SUJETO A CT = $' + fmt(CT, 0);
+    } else {
+      // In mode minC, slider represents desired Q (scaled by 125)
+      Q = s2.val * 125;
+      // Q = 100 * K * (r/w)*K => K^2 = Q / (100 * r/w)
+      K = Math.sqrt(Q / (100 * ratio));
+      L = ratio * K;
+      CT = s2.r * K + s2.w * L;
+      $('s2TargetLab').textContent = 'Meta de Producción (Q unidades)';
+      $('s2TargetOut').textContent = fmt(Q, 0);
+      $('s2ResLab').textContent = 'Costo Total Mínimo (CT*)';
+      $('s2Res').textContent = '$ ' + fmt(CT, 0);
+      $('sim2State').textContent = 'MODO 2: MINIMIZAR CT SUJETO A Q = ' + fmt(Q, 0);
+    }
+    var PMgL_w = (100 * K) / s2.w;
+    $('s2Path').textContent = 'L = ' + fmt(ratio, 1) + '·K';
+    $('s2Slope').textContent = 'Pendiente w/r = ' + fmt(s2.w / s2.r, 2);
+    $('s2K').textContent = fmt(K, 1);
+    $('s2KMax').textContent = 'Ordenada CT/r = ' + fmt(CT / s2.r, 1);
+    $('s2L').textContent = fmt(L, 1);
+    $('s2LMax').textContent = 'Abscisa CT/w = ' + fmt(CT / s2.w, 1);
+    $('s2EqCheck').textContent = 'PMgL/w = PMgK/r = ' + fmt(PMgL_w, 1);
+  }
+
+  $('mMaxQ').addEventListener('click', function(){
+    s2.mode = 'maxQ';
+    $('mMaxQ').setAttribute('aria-pressed', 'true');
+    $('mMinC').setAttribute('aria-pressed', 'false');
+    updateSim2();
+  });
+  $('mMinC').addEventListener('click', function(){
+    s2.mode = 'minC';
+    $('mMaxQ').setAttribute('aria-pressed', 'false');
+    $('mMinC').setAttribute('aria-pressed', 'true');
+    updateSim2();
+  });
+  $('s2Target').addEventListener('input', function(e){
+    s2.val = parseFloat(e.target.value);
+    updateSim2();
+  });
+  Array.prototype.slice.call(document.querySelectorAll('.prBtn')).forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.prBtn').forEach(function(b){ b.setAttribute('aria-pressed', 'false'); });
+      this.setAttribute('aria-pressed', 'true');
+      s2.w = parseFloat(this.dataset.w);
+      s2.r = parseFloat(this.dataset.r);
+      updateSim2();
+    });
+  });
+  updateSim2();
+
+  /* -----------------------------------------------------------------------
+     SIM-03: LONG-RUN PLANT SIZE & ENVELOPE (5 PLANTS)
+     ----------------------------------------------------------------------- */
+  var s3 = { Q: 60, plant: 3, scale: 'U' };
+  // Centers for the 5 plants: P1=20, P2=40, P3=60, P4=80, P5=100
+  var centers = [20, 40, 60, 80, 100];
+  var minsU   = [62, 48, 40, 48, 62];
+  var minsC   = [45, 45, 45, 45, 45];
+
+  function plantCost(pIdx, Q, scale){
+    var c = centers[pIdx];
+    var m = scale === 'U' ? minsU[pIdx] : minsC[pIdx];
+    return m + 0.045 * Math.pow(Q - c, 2);
+  }
+
+  function updateSim3(){
+    var Q = s3.Q;
+    var srCost = plantCost(s3.plant - 1, Q, s3.scale);
+    var bestP = 1, bestCost = Infinity;
+    for (var i = 0; i < 5; i++){
+      var c = plantCost(i, Q, s3.scale);
+      if (c < bestCost){ bestCost = c; bestP = i + 1; }
+    }
+    var diff = srCost - bestCost;
+    var pct = (diff / bestCost) * 100;
+
+    $('s3QOut').textContent = fmt(Q, 0);
+    $('s3CostSR').textContent = '$ ' + fmt(srCost, 1);
+    $('s3PlantSR').textContent = 'Operando en Planta ' + s3.plant + ' (CP)';
+    $('s3CostLR').textContent = '$ ' + fmt(bestCost, 1);
+    $('s3PlantLR').textContent = 'Planta óptima LP: Planta ' + bestP;
+    $('s3Penalty').textContent = '+$ ' + fmt(diff, 1);
+    $('s3PenPct').textContent = fmt(pct, 1) + '% de sobrecosto por rigidez CP';
+    $('sim3Badge').textContent = 'PLANTA ÓPTIMA LP: PLANTA ' + bestP;
+
+    if (s3.scale === 'C'){
+      $('s3Phase').textContent = 'ESCALA CONSTANTE';
+      $('s3PhaseSub').textContent = 'CMeLP Horizontal ($45,0 mín en toda planta)';
+    } else if (bestP < 3){
+      $('s3Phase').textContent = 'ECONOMÍAS ESCALA';
+      $('s3PhaseSub').textContent = 'Tramo descendente de CMeLP';
+    } else if (bestP === 3){
+      $('s3Phase').textContent = 'ESCALA MÍN. ÓPTIMA';
+      $('s3PhaseSub').textContent = 'Punto más bajo de la envolvente CMeLP';
+    } else {
+      $('s3Phase').textContent = 'DESECONOMÍAS';
+      $('s3PhaseSub').textContent = 'Tramo ascendente de CMeLP';
+    }
+
+    if (s3.plant === bestP){
+      $('s3Note').textContent = 'DIMENSIONAMIENTO PERFECTO: Para Q = ' + Q + ', la Planta ' + s3.plant + ' instalada en el corto plazo coincide con la planta óptima de largo plazo. No hay sobrecosto.';
+    } else if (s3.plant > bestP){
+      $('s3Note').textContent = 'ERROR DE CORTO PLAZO POR PLANTA SOBREDIMENSIONADA (Caso Q₂ del video): Para producir Q = ' + Q + ', la Planta ' + s3.plant + ' queda demasiado grande (alquiler y estructura ociosa), generando un sobrecosto de +$' + fmt(diff,1) + '/u. En el largo plazo la empresa se achica a la Planta ' + bestP + '.';
+    } else {
+      $('s3Note').textContent = 'ERROR DE CORTO PLAZO POR PLANTA CHICA: Para producir Q = ' + Q + ', la Planta ' + s3.plant + ' queda chica (máquinas sobreexigidas y horas extras), generando un sobrecosto de +$' + fmt(diff,1) + '/u. En el largo plazo la empresa amplía su capacidad a la Planta ' + bestP + '.';
+    }
+  }
+
+  $('s3Q').addEventListener('input', function(e){ s3.Q = parseFloat(e.target.value); updateSim3(); });
+  Array.prototype.slice.call(document.querySelectorAll('.plBtn')).forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.plBtn').forEach(function(b){ b.setAttribute('aria-pressed', 'false'); });
+      this.setAttribute('aria-pressed', 'true');
+      s3.plant = parseInt(this.dataset.p, 10);
+      updateSim3();
+    });
+  });
+  $('scU').addEventListener('click', function(){
+    s3.scale = 'U';
+    $('scU').setAttribute('aria-pressed', 'true');
+    $('scC').setAttribute('aria-pressed', 'false');
+    updateSim3();
+  });
+  $('scC').addEventListener('click', function(){
+    s3.scale = 'C';
+    $('scU').setAttribute('aria-pressed', 'false');
+    $('scC').setAttribute('aria-pressed', 'true');
+    updateSim3();
+  });
+  updateSim3();
+
+  /* -----------------------------------------------------------------------
+     SCROLLSPY FOR STICKY TACTICAL NAV
+     ----------------------------------------------------------------------- */
+  var links = Array.prototype.slice.call(document.querySelectorAll('#navlist a'));
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if (entry.isIntersecting){
+          links.forEach(function(a){
+            a.classList.toggle('on', a.getAttribute('href') === '#' + entry.target.id);
+          });
+        }
+      });
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    document.querySelectorAll('section[id]').forEach(function(sec){ io.observe(sec); });
+  }
+})();
+</script>
+</body>
+</html>
